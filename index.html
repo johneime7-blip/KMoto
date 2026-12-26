@@ -116,14 +116,15 @@ h2.sec small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;co
   <article class="tile s"><h3>Gastos</h3><div class="v" id="t-s">R$ 0,00</div><div class="sub" id="t-ss"></div></article>
 </div>
 <section class="card" id="hojecard" aria-label="Hoje"></section>
-<div class="acoes" id="acoes" aria-label="Atalhos"></div>
 <section class="card" id="metascard" aria-label="Metas e previsão"></section>
 <section class="card" id="viagemcard" aria-label="Viagem"></section>
+<div class="acoes" id="acoes" aria-label="Atalhos"></div>
+<div class="empty" id="vazio" hidden><p>Nenhum lançamento ainda. Toque em play para iniciar uma viagem, ou lance um ganho avulso.</p><button class="btn" type="button" data-novo>Lançar um ganho</button></div>
+<details class="maisdet" id="maisdet"><summary>Mais detalhes <small>km, horas, semanas, conquistas e gráficos</small></summary>
 <section class="card" id="kmcard" aria-label="Valor por km"></section>
 <section class="card" id="hcard" aria-label="Valor por hora"></section>
 <section class="card" id="semcard" aria-label="Comparar semanas"></section>
 <section class="card" id="conqcard" aria-label="Conquistas"></section>
-<div class="empty" id="vazio" hidden><p>Nenhum lançamento ainda. Toque em play para iniciar uma viagem, ou lance um ganho avulso.</p><button class="btn" type="button" data-novo>Lançar um ganho</button></div>
 
 <div id="corpo">
 <style>
@@ -154,6 +155,7 @@ h2.sec small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;co
   <h2 class="sec">Por app ou loja <small>quanto rendeu cada um</small></h2>
   <div id="lugares"></div>
 </div>
+</details>
 </main>
 
 <main id="v-gastos" hidden>
@@ -178,7 +180,7 @@ h2.sec small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;co
 <section class="card" id="g-limite" style="margin-top:0"></section>
 <section class="card" id="g-fixos" aria-label="Gastos fixos">
   <h3>Gastos fixos</h3>
-  <p class="dica" style="margin-top:4px">Parcela da moto, seguro, plano do celular, IPVA. Entram no lucro pelo rateio diário.</p>
+  <p class="dica" style="margin-top:4px">Parcela da moto, seguro, plano do celular, IPVA. Cada um é dividido pelos dias do mês e entra no lucro.</p>
   <div id="fx-lista"></div>
   <div class="addfx">
     <div class="full"><label class="lbl" for="f-fnome">Nome</label><input class="in" id="f-fnome" placeholder="Ex.: Parcela da moto"></div>
@@ -189,9 +191,8 @@ h2.sec small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;co
   <p class="err" id="fx-err" role="alert"></p>
 </section>
 <section class="card" id="g-onde" aria-label="Para onde vai o dinheiro"></section>
-<section class="card" id="g-rat" aria-label="Despesas diluídas"></section>
-<section class="card" id="g-oleo" aria-label="Troca de óleo"></section>
-<section class="card" id="g-pecas" aria-label="Peças e próximas trocas"></section>
+<section class="card" id="g-rat" aria-label="Despesas divididas pelos km"></section>
+<section class="card" id="g-pecas" aria-label="Manutenção da moto"></section>
 </main>
 
 <main id="v-hist" hidden>
@@ -247,20 +248,24 @@ textarea.in{min-height:110px;resize:vertical;font-size:13px}
     <p class="help">Ao lançar um abastecimento, os litros são calculados com este preço.</p></div>
   <div class="set"><label class="lbl" for="a-consumo">Consumo da moto (km por litro)</label><input class="in" id="a-consumo" inputmode="decimal" placeholder="0,0">
     <p class="help" id="a-estim"></p></div>
-  <div class="set"><label class="lbl" for="a-combmodo">Como descontar o combustível no lucro</label><select class="in" id="a-combmodo"><option value="est">Pelos km rodados (estimado)</option><option value="real">Pelo que eu abasteci</option></select>
-    <p class="help">No estimado, cada km rodado desconta o preço da gasolina ÷ o consumo, e os abastecimentos lançados ficam só como registro. Precisa do preço e do consumo preenchidos; sem eles, vale o que você abasteceu.</p></div>
 </section>
 <section class="card" id="a-card2">
-  <h3>Meta e limites</h3>
-  <div class="set" style="margin-top:10px"><label class="lbl" for="a-meta">Meta diária (R$)</label><input class="in" id="a-meta" inputmode="decimal" placeholder="0,00"></div>
-  <div class="set"><label class="lbl" for="a-metabase">A meta vale para</label><select class="in" id="a-metabase"><option value="ganho">Ganhos do dia</option><option value="lucro">Lucro do dia (ganhos menos gastos)</option></select></div>
-  <div class="set"><label class="lbl" for="a-metasem">Meta da semana (R$)</label><input class="in" id="a-metasem" inputmode="decimal" placeholder="0,00"></div>
-  <div class="set"><label class="lbl" for="a-metames">Meta do mês (R$)</label><input class="in" id="a-metames" inputmode="decimal" placeholder="0,00"></div>
+  <h3>Suas metas</h3>
+  <div class="set" style="margin-top:10px"><label class="lbl" for="a-meta">Meta por dia (R$)</label><input class="in" id="a-meta" inputmode="decimal" placeholder="0,00"></div>
+  <div class="set"><label class="lbl" for="a-metasem">Meta por semana (R$)</label><input class="in" id="a-metasem" inputmode="decimal" placeholder="0,00"></div>
+  <div class="set"><label class="lbl" for="a-metames">Meta por mês (R$)</label><input class="in" id="a-metames" inputmode="decimal" placeholder="0,00"></div>
+  <p class="okmsg" id="a-ok" role="status"></p>
+</section>
+<details class="maisdet" id="a-adv"><summary>Mais ajustes <small>cálculo do lucro, tema, folgas e vencimentos</small></summary>
+<section class="card" id="a-card3">
+  <h3>Cálculo do lucro</h3>
+  <div class="set" style="margin-top:10px"><label class="lbl" for="a-combmodo">Como descontar o combustível</label><select class="in" id="a-combmodo"><option value="est">Pelos km rodados (estimado)</option><option value="real">Pelo que eu abasteci</option></select>
+    <p class="help">No estimado, cada km rodado desconta o preço da gasolina ÷ o consumo, e os abastecimentos lançados ficam só como registro. Precisa do preço e do consumo preenchidos.</p></div>
+  <div class="set"><label class="lbl" for="a-metabase">A meta vale para</label><select class="in" id="a-metabase"><option value="ganho">Ganhos (o que entrou)</option><option value="lucro">Lucro (ganhos menos gastos)</option></select></div>
   <div class="set"><label class="lbl" for="a-limite">Limite de gastos do mês (R$)</label><input class="in" id="a-limite" inputmode="decimal" placeholder="0,00"></div>
   <div class="set"><label class="lbl" for="a-oleo">Trocar o óleo a cada (km)</label><input class="in" id="a-oleo" inputmode="numeric" placeholder="1000"></div>
   <div class="set"><label class="inline"><input type="checkbox" id="a-fixos" checked> Descontar gastos fixos no lucro</label>
     <p class="help">Cada gasto fixo vira um valor por dia (mensal ÷ 30, anual ÷ 365) e entra nos gastos do período.</p></div>
-  <p class="okmsg" id="a-ok" role="status"></p>
 </section>
 <section class="card" id="a-extras">
   <h3>Aparência</h3>
@@ -280,6 +285,7 @@ textarea.in{min-height:110px;resize:vertical;font-size:13px}
   <div class="addfx"><div class="full"><label class="lbl" for="f-vnome">Nome</label><input class="in" id="f-vnome" placeholder="Ex.: IPVA"></div><div class="full"><label class="lbl" for="f-vdata">Vence em</label><input class="in" type="date" id="f-vdata"></div><label class="inline full"><input type="checkbox" id="f-vanual"> Repetir todo ano</label><button class="btn full" type="button" id="btn-venc">Adicionar vencimento</button></div>
   <p class="err" id="ve-err" role="alert"></p>
 </section>
+</details>
 <section class="card" id="a-conta">
   <h3>Seus dados no aparelho</h3>
   <div class="en-card" style="margin-top:10px;background:var(--surface2)"><div class="en-av" id="ac-av">K</div><div><b id="ac-nome">Salvo neste aparelho</b><small id="ac-info"></small></div></div>
@@ -309,10 +315,38 @@ textarea.in{min-height:110px;resize:vertical;font-size:13px}
   <span class="sig" role="img" aria-label="Assinatura de João Miguel"></span>
   <p class="dica" style="margin:0"><b>KMoto</b> · versão beta<br>Desenvolvido por João Miguel Borges Souza</p>
 </section>
-<section class="card">
+<section class="card ajuda" id="a-ajuda">
   <h3>Ajuda</h3>
-  <p class="dica" style="margin:6px 0 0">Reveja o passo a passo das telas do app.</p>
-  <button class="btn small ghost" type="button" id="btn-tour">Ver o tutorial de novo</button>
+  <p class="dica" style="margin:6px 0 10px">Toque em um assunto para ver o passo a passo.</p>
+  <button class="btn small" type="button" id="btn-tour">Ver o tutorial das telas</button>
+  <details><summary>Como começar a trabalhar</summary><ol>
+    <li>Na barra de baixo, toque no botão redondo com o <b>play</b>.</li>
+    <li>Digite o km que está no painel da moto e confirme.</li>
+    <li>O app começa a contar as horas. Para almoçar, toque em <b>pause</b>: o tempo parado não conta.</li>
+    <li>Ao terminar, toque em <b>stop</b> e confirme. Digite o km final, quanto você ganhou e onde trabalhou.</li>
+    <li>Pronto: o app calcula km rodados, horas, combustível, lucro e ganho por hora.</li></ol></details>
+  <details><summary>Esqueci de iniciar a viagem</summary><p>Toque em <b>Lançar</b>, escolha <b>Ganho</b>, digite o valor e os km rodados. Em <b>Mais opções</b> você coloca as horas trabalhadas.</p></details>
+  <details><summary>Como lançar um ganho, abastecimento ou gasto</summary><ol>
+    <li>Toque em <b>Lançar</b> (no alto da tela).</li>
+    <li>Escolha o tipo: <b>Ganho</b> (dinheiro que entrou), <b>Combustível</b> (abastecimento) ou <b>Moto</b> (óleo, pneu, peça, seguro, multa).</li>
+    <li>Digite o valor. No combustível, os litros aparecem sozinhos pelo preço da gasolina.</li>
+    <li>Toque em <b>Salvar</b>. Se errar, toque no item em Histórico para corrigir ou apagar.</li></ol></details>
+  <details><summary>Como controlar a troca de óleo</summary><ol>
+    <li>Toque em <b>Lançar</b> e escolha <b>Moto</b>.</li>
+    <li>Em Categoria, escolha <b>Óleo</b> e digite quanto pagou.</li>
+    <li>Preencha <b>Km do painel da moto agora</b>. Se a moto é zerada, digite 0.</li>
+    <li>Em <b>Trocar de novo com quantos km</b> já vem uma sugestão (km de agora mais o intervalo de Ajustes). Pode mudar.</li>
+    <li>Salve. Na aba <b>Gastos</b>, o cartão Manutenção mostra quanto falta para a próxima troca.</li>
+    <li>De vez em quando, atualize o <b>Km do painel da moto hoje</b> nesse mesmo cartão, para o app saber quanto você já rodou.</li></ol>
+    <p>Pneu, pastilha e relação funcionam do mesmo jeito.</p></details>
+  <details><summary>Dividir o custo pelos km (pneu, peça cara)</summary><p>Um pneu de R$ 400 pesa num dia só e estraga o lucro dele. Em <b>Lançar &gt; Moto &gt; Mais opções</b>, ligue <b>Dividir o custo pelos km rodados</b> e diga em quantos km (ex.: 10000). A cada km que você roda, uma parte do valor entra no lucro. O cartão Manutenção mostra quanto já foi separado.</p></details>
+  <details><summary>Metas, previsão e ponto de equilíbrio</summary><p>Defina as metas em <b>Ajustes</b>. Na tela principal você vê o quanto já fez e quanto precisa ganhar por dia para bater a meta do mês.</p><p><b>Previsão do mês</b>: o app usa o seu ritmo médio nos dias trabalhados para estimar como o mês fecha. Precisa de 3 dias trabalhados.</p><p><b>Ponto de equilíbrio</b>: quanto o dia precisa render só para pagar combustível, gastos da moto e a parte dos gastos fixos. Passou disso, é lucro.</p></details>
+  <details><summary>Gastos fixos (parcela, seguro, plano)</summary><p>Na aba <b>Gastos</b>, em Gastos fixos, digite o nome, o valor e se é por mês ou por ano. O app divide pelos dias e desconta no lucro, para você ver o lucro de verdade.</p></details>
+  <details><summary>Folgas e vencimentos</summary><p>Em <b>Ajustes &gt; Mais ajustes</b> marque seus dias de folga (eles não quebram a sequência de metas) e cadastre IPVA, seguro e CNH. O app avisa 15 dias antes. No dia, você também marca folga pelo botão <b>Hoje é folga</b>.</p></details>
+  <details><summary>Relatórios e atalhos</summary><p><b>Relatórios</b>: resumo do mês e do ano, melhores horários e gasolina por semana. <b>Modo dia corrido</b>: tela grande para olhar rápido durante o trabalho. <b>Compartilhar o dia</b>: gera uma imagem do dia. <b>Anotar o dia</b>: marque chuva, trânsito e outras coisas para ver depois como elas afetam o ganho.</p></details>
+  <details><summary>Histórico: corrigir e apagar</summary><p>Toque em um item para editar. Para apagar vários, <b>segure</b> um item e toque nos outros. Se apagar sem querer, use o botão <b>Desfazer</b> que aparece por alguns segundos.</p></details>
+  <details><summary>Backup e trocar de celular</summary><p>Em <b>Ajustes &gt; Backup</b>, toque em Copiar backup e mande para você mesmo no WhatsApp. Faça isso uma vez por semana. No celular novo, abra o app, cole o texto em Restaurar e toque em Restaurar. Seus dados ficam só no aparelho, então sem backup eles se perdem se o app for desinstalado.</p></details>
+  <details><summary>O que significam os números</summary><p><b>Lucro líquido</b>: o que sobra, ganhos menos combustível, gastos da moto e gastos fixos. <b>Ganho por km</b>: quanto você ganha por km rodado. <b>Ganho por hora</b>: quanto você ganha por hora trabalhada, sem as pausas. <b>Lucro por hora</b>: o mesmo, já descontando os gastos.</p></details>
 </section>
 </main>
 
@@ -386,26 +420,31 @@ form[data-t="ganho"] .x-ganho,form[data-t="comb"] .x-comb,form[data-t="moto"] .x
         <div class="xt x-moto"><label class="lbl" for="f-cat">Categoria</label>
           <select class="in" id="f-cat"><option>Manutenção</option><option>Óleo</option><option>Pneu dianteiro</option><option>Pneu traseiro</option><option>Pastilha dianteira</option><option>Pastilha traseira</option><option>Relação (corrente)</option><option>Pneus</option><option>Peças</option><option>Documentos e IPVA</option><option>Seguro</option><option>Lavagem</option><option>Multa</option><option>Taxa de saque</option><option>Outros</option></select></div>
       </div>
-      <div class="xt x-ganho">
-        <div class="two">
-          <div><label class="lbl" for="f-ini">Painel ao sair</label><input class="in" id="f-ini" inputmode="decimal" placeholder="km"></div>
-          <div><label class="lbl" for="f-fim">Painel ao chegar</label><input class="in" id="f-fim" inputmode="decimal" placeholder="km"></div>
-        </div>
-        <p class="dica" id="f-kmhint" style="margin:-4px 0 12px"></p>
-      </div>
-      <div class="fld xt x-ganho"><label class="lbl" for="f-corridas">Corridas</label><input class="in" id="f-corridas" type="number" min="1" step="1" inputmode="numeric" placeholder="1"></div>
-      <div class="fld xt x-ganho"><label class="lbl" for="f-horas">Horas trabalhadas (opcional)</label><input class="in" id="f-horas" inputmode="text" placeholder="Ex.: 3:20"><p class="dica" style="margin:6px 0 0">Com as horas, o app mostra quanto você ganhou por hora.</p></div>
       <div class="xt x-comb fld" style="margin-top:-2px"><label class="inline"><input type="checkbox" id="f-auto"> Calcular os litros pelo valor</label></div>
       <p class="dica xt x-comb" id="f-hint" style="margin:-4px 0 12px"></p>
-      <div class="xt x-moto fld"><label class="lbl" for="f-kmt">Km total da moto no painel (opcional)</label><input class="in" id="f-kmt" inputmode="numeric" placeholder="Ex.: 31.200"><p class="dica" id="f-kmt-h" style="margin:6px 0 0"></p></div>
-      <div class="xt x-moto fld"><label class="lbl" for="f-kmp">Trocar de novo com quantos km (opcional)</label><input class="in" id="f-kmp" inputmode="numeric" placeholder="Ex.: 36.200"><p class="dica" id="f-kmp-h" style="margin:6px 0 0"></p></div>
-      <div class="xt x-moto fld">
-        <label class="inline"><input type="checkbox" id="f-rat"> Ratear pelos km rodados</label>
-        <div id="f-rat-w" hidden style="margin-top:10px"><label class="lbl" for="f-ratkm">Diluir ao longo de quantos km</label><input class="in" id="f-ratkm" inputmode="numeric" placeholder="1000"></div>
-        <p class="dica" id="f-rathint" style="margin-top:6px">Desligado: o valor inteiro entra no dia do lançamento.</p>
+      <div class="xt x-moto fld manutbox" id="f-manut">
+        <p class="dica" style="margin:0 0 10px">Para o app avisar quando trocar de novo, preencha os dois campos abaixo.</p>
+        <label class="lbl" for="f-kmt">Km do painel da moto agora</label><input class="in" id="f-kmt" inputmode="numeric" placeholder="Ex.: 31.200"><p class="dica" id="f-kmt-h" style="margin:6px 0 12px"></p>
+        <label class="lbl" for="f-kmp">Trocar de novo com quantos km</label><input class="in" id="f-kmp" inputmode="numeric" placeholder="Ex.: 36.200"><p class="dica" id="f-kmp-h" style="margin:6px 0 0"></p>
       </div>
-      <div class="fld"><label class="lbl" for="f-lugar">Trabalhou em (app ou loja, opcional)</label><input class="in" id="f-lugar" list="lugares-lista" placeholder="Ex.: iFood, Pizzaria XX"><datalist id="lugares-lista"></datalist></div>
-      <div class="fld"><label class="lbl" for="f-obs">Observação (opcional)</label><input class="in" id="f-obs" placeholder="Ex.: posto da esquina, troca de relação"></div>
+      <details class="mais" id="f-mais"><summary>Mais opções <small>opcional</small></summary>
+        <div class="xt x-ganho">
+          <div class="two">
+            <div><label class="lbl" for="f-ini">Painel ao sair</label><input class="in" id="f-ini" inputmode="decimal" placeholder="km"></div>
+            <div><label class="lbl" for="f-fim">Painel ao chegar</label><input class="in" id="f-fim" inputmode="decimal" placeholder="km"></div>
+          </div>
+          <p class="dica" id="f-kmhint" style="margin:-4px 0 12px"></p>
+        </div>
+        <div class="fld xt x-ganho"><label class="lbl" for="f-corridas">Quantas corridas</label><input class="in" id="f-corridas" type="number" min="1" step="1" inputmode="numeric" placeholder="1"></div>
+        <div class="fld xt x-ganho"><label class="lbl" for="f-horas">Horas trabalhadas</label><input class="in" id="f-horas" inputmode="text" placeholder="Ex.: 3:20"><p class="dica" style="margin:6px 0 0">Com as horas, o app mostra quanto você ganhou por hora.</p></div>
+        <div class="xt x-moto fld">
+          <label class="inline"><input type="checkbox" id="f-rat"> Dividir o custo pelos km rodados</label>
+          <div id="f-rat-w" hidden style="margin-top:10px"><label class="lbl" for="f-ratkm">Dividir ao longo de quantos km</label><input class="in" id="f-ratkm" inputmode="numeric" placeholder="1000"></div>
+          <p class="dica" id="f-rathint" style="margin-top:6px">Desligado: o valor inteiro entra no dia do lançamento.</p>
+        </div>
+        <div class="fld xt x-ganho"><label class="lbl" for="f-lugar">Trabalhou em (app ou loja)</label><input class="in" id="f-lugar" list="lugares-lista" placeholder="Ex.: iFood, Pizzaria XX"><datalist id="lugares-lista"></datalist></div>
+        <div class="fld"><label class="lbl" for="f-obs">Observação</label><input class="in" id="f-obs" placeholder="Ex.: posto da esquina, troca de relação"></div>
+      </details>
       <p class="err" id="err" role="alert"></p>
       <div class="acts"><button class="btn del" type="button" id="btn-del" hidden>Excluir</button><button class="btn" type="submit">Salvar</button></div>
     </form>
@@ -668,6 +707,32 @@ body.pausado .logo .wheel,body.pausado .mark .wheel{animation-play-state:paused}
 .dwr .sb{font-size:12.5px;color:var(--mute)}
 .dwr .sb b{color:var(--ink);font-weight:600}
 </style>
+<style id="kmoto-v4">
+.maisdet{margin:14px 0}
+.maisdet>summary,.mais>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.maisdet>summary::-webkit-details-marker,.mais>summary::-webkit-details-marker,.ajuda summary::-webkit-details-marker{display:none}
+.maisdet>summary{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 44px 14px 16px;font-weight:700;position:relative;display:block}
+.maisdet>summary small{display:block;font-weight:500;color:var(--mute);font-size:12.5px;margin-top:2px}
+.maisdet>summary::after,.mais>summary::after,.ajuda summary::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid var(--mute);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.maisdet[open]>summary{margin-bottom:12px}
+.maisdet[open]>summary::after,.mais[open]>summary::after,.ajuda details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
+.mais{margin:2px 0 12px;border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.mais>summary{position:relative;padding:13px 28px 13px 0;font-weight:700}
+.mais>summary small{font-weight:500;color:var(--mute);margin-left:6px}
+.mais[open]{padding-bottom:4px}
+.mais[open]>summary{margin-bottom:8px}
+.nomanut{display:none!important}
+#metascard .mini b,#hojecard .mini b{font-size:20px;white-space:nowrap;overflow-wrap:normal}
+.manutbox{background:var(--bg);border-radius:14px;padding:12px}
+.ajuda details{border-top:1px solid var(--line);margin-top:10px;padding-top:2px}
+.ajuda summary{list-style:none;cursor:pointer;position:relative;padding:12px 28px 12px 0;font-weight:600}
+.ajuda summary::after{right:4px}
+.ajuda details p,.ajuda details ol{font-size:14.5px;line-height:1.5;margin:0 0 10px}
+.ajuda details ol{padding-left:20px}
+.ajuda details li{margin-bottom:5px}
+.sheet,.ov,#tour-card{overscroll-behavior:contain}
+html.travado,html.travado body{overflow:hidden}
+</style>
 <style id="kmoto-v3">
 .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .acoes .btn{margin:0;padding:12px 10px;font-size:14px}
@@ -695,7 +760,7 @@ body.pausado .logo .wheel,body.pausado .mark .wheel{animation-play-state:paused}
 .ov .chip{border-color:var(--line);color:var(--ink);background:var(--surface)}
 body.ovopen{overflow:hidden}
 .relnav{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#rel .mini b{font-size:19px;white-space:nowrap;overflow-wrap:normal}
+#metascard .mini b,#hojecard .mini b,#rel .mini b{font-size:19px;white-space:nowrap;overflow-wrap:normal}
 .relnav .chip:disabled{opacity:.35}
 .best{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:3px;font-size:14px}
 .wk,.ano{display:grid;gap:4px;margin-top:10px;align-items:end}
@@ -992,7 +1057,8 @@ function renderResumo(){
   }else{
     h+=`<div class="hc-top"><h3>Hoje</h3></div><p class="dica" style="margin-top:6px">Defina uma meta diária para acompanhar quanto falta.</p><button class="btn small" type="button" data-tab="ajustes">Definir meta</button>`;
   }
-  h+=`<div class="minis">${mini('Km hoje',KM.format(rh.km))}${mini('Ganho por km',rh.km?money(rh.g/rh.km):'—')}${mini('Gastos hoje',money(rh.s),'neg')}${mini('Lucro hoje',sgn(rh.liq),rh.liq<0?'neg':'pos')}${mini('Horas hoje',rh.ms>0?dur(rh.ms):'—')}${mini('Ganho por hora',ghTxt(rh))}</div>`;
+  h+=htmlEquilibrio();
+  h+=`<div class="minis">${mini('Lucro hoje',sgn(rh.liq),rh.liq<0?'neg':'pos')}${mini('Gastos hoje',money(rh.s),'neg')}${mini('Ganho por hora',ghTxt(rh))}${mini('Km hoje',KM.format(rh.km))}</div>`;
   $('hojecard').innerHTML=h;
   if(festaOk&&tab==='resumo')festa();
   renderViagemCard();
@@ -1081,57 +1147,53 @@ function renderGastos(){
 
   /* despesas diluídas */
   const rats=items.filter(i=>i.tipo==='moto'&&i.ratKm>0).sort((a,b)=>b.data.localeCompare(a.data)||(b.createdAt||0)-(a.createdAt||0));
-  let rc='<h3>Despesas diluídas</h3>';
+  let rc='<h3>Despesas divididas pelos km</h3>';
   if(rats.length){
     rc+='<div style="margin-top:12px">'+rats.slice(0,6).map(e=>{
       const rod=Math.min(e.ratKm,ratInfo[e.id]?.rodado||0),done=rod>=e.ratKm;
-      return `<div class="brk"><div class="l"><span>${esc(e.categoria||'Moto')} · ${money(e.valor)}</span><span>${done?'concluída':KM.format(rod)+' de '+KM.format(e.ratKm)+' km'}</span></div><div class="b"><i style="width:${Math.max(3,rod/e.ratKm*100)}%"></i></div><p class="dica" style="margin-top:4px">${money(e.valor*rod/e.ratKm)} já entrou no lucro${done?'':`, faltam ${money(e.valor*(e.ratKm-rod)/e.ratKm)} a diluir`}.</p></div>`;
+      return `<div class="brk"><div class="l"><span>${esc(e.categoria||'Moto')} · ${money(e.valor)}</span><span>${done?'concluída':KM.format(rod)+' de '+KM.format(e.ratKm)+' km'}</span></div><div class="b"><i style="width:${Math.max(3,rod/e.ratKm*100)}%"></i></div><p class="dica" style="margin-top:4px">${money(e.valor*rod/e.ratKm)} já entrou no lucro${done?'':`, faltam ${money(e.valor*(e.ratKm-rod)/e.ratKm)} a dividir`}.</p></div>`;
     }).join('')+'</div>';
-  }else rc+='<p class="dica" style="margin-top:6px">Ao lançar uma despesa da moto, ligue "Ratear pelos km rodados" para diluir o valor nos km que você roda.</p>';
+  }else rc+='<p class="dica" style="margin-top:6px">Ao lançar uma despesa da moto, ligue "Dividir o custo pelos km rodados" para o valor não pesar num dia só.</p>';
   $('g-rat').innerHTML=rc;
 
-  /* troca de óleo */
-  const trocas=items.filter(i=>i.tipo==='moto'&&i.categoria==='Óleo').sort((a,b)=>b.data.localeCompare(a.data));
-  let oc='<h3>Troca de óleo</h3>';
-  if(trocas.length){
-    const ult=trocas[0],rodou=items.filter(i=>(i.tipo==='ganho'||i.tipo==='viagem')&&i.data>ult.data).reduce((a,i)=>a+(i.km||0),0);
-    const lim=cfg.oleoKm>0?cfg.oleoKm:1000,pct=Math.min(100,rodou/lim*100),passou=rodou>=lim;
-    oc+=`<div class="tot">${KM.format(rodou)} km <small>de ${KM.format(lim)}</small></div><div class="prog${passou?' over':''}"><i style="width:${pct}%"></i></div>`+
-      `<p class="dica">${passou?'<b class="neg">Hora de trocar o óleo.</b> ':`Faltam <b>${KM.format(lim-rodou)} km</b>. `}Última troca em ${esc(parseDate(ult.data).toLocaleDateString('pt-BR'))}, contando os km dos seus ganhos desde então.</p>`;
-  }else{
-    oc+='<p class="dica" style="margin-top:6px">Lance uma despesa de moto na categoria Óleo para começar a contar os km até a próxima troca.</p>';
-  }
-  $('g-oleo').innerHTML=oc;
   renderPecas();
 }
 const PECAKEY='controle-moto-pecas';
 const pecasOn=()=>{try{return localStorage.getItem(PECAKEY)!=='0'}catch(e){return true}};
+const MANUT=['Óleo','Pneu dianteiro','Pneu traseiro','Pastilha dianteira','Pastilha traseira','Relação (corrente)','Pneus','Peças'];
+const temKm=v=>v!=null&&v!==''&&isFinite(v);
 function renderPecas(){
   const box=$('g-pecas');
   if(!pecasOn()){
-    box.innerHTML='<h3>Peças e próximas trocas</h3><p class="dica" style="margin:6px 0 0">Cartão escondido.</p><button class="btn small ghost" type="button" data-pc="on">Mostrar de novo</button>';
+    box.innerHTML='<h3>Manutenção da moto</h3><p class="dica" style="margin:6px 0 0">Cartão escondido.</p><button class="btn small ghost" type="button" data-pc="on">Mostrar de novo</button>';
     return;
   }
   const m=new Map();
-  for(const i of items){if(i.tipo!=='moto'||!(i.kmTotal>0||i.proxKm>0))continue;const k=i.categoria||'Moto';if(!m.has(k))m.set(k,[]);m.get(k).push(i)}
+  for(const i of items){
+    if(i.tipo!=='moto')continue;
+    const k=i.categoria||'Moto';
+    if(!(MANUT.includes(k)||temKm(i.kmTotal)||i.proxKm>0||i.ratKm>0))continue;
+    if(!m.has(k))m.set(k,[]);m.get(k).push(i);
+  }
   const dt=d=>parseDate(d).toLocaleDateString('pt-BR');
-  let h='<h3>Peças e próximas trocas</h3>';
-  const pk=cfg.kmPainel>0?cfg.kmPainel:0;
-  h+=`<div class="set" style="margin-top:10px"><label class="lbl" for="pc-km">Km do painel hoje</label><input class="in" id="pc-km" inputmode="numeric" placeholder="Ex.: 31.480" value="${pk?fmtIn(pk):''}">`;
-  let nota='Atualize de vez em quando. O app não adivinha os km que você roda fora do trabalho.';
-  if(pk&&cfg.kmPainelData){
+  const temPk=cfg.kmPainel>0||!!cfg.kmPainelData,pk=temPk?(cfg.kmPainel||0):0;
+  let h='<h3>Manutenção da moto</h3><p class="dica" style="margin:4px 0 0">Óleo, pneus, pastilhas e peças: quando trocou, quando trocar de novo e quanto separar.</p>';
+  h+=`<div class="set" style="margin-top:12px"><label class="lbl" for="pc-km">Km do painel da moto hoje</label><input class="in" id="pc-km" inputmode="numeric" placeholder="Ex.: 31.480" value="${temPk?String(pk).replace('.',','):''}">`;
+  let nota='Atualize de vez em quando. O app não sabe os km que você roda fora do trabalho. Se a moto está zerada, digite 0.';
+  if(temPk&&cfg.kmPainelData){
     const dias=Math.round((parseDate(iso(new Date()))-parseDate(cfg.kmPainelData))/864e5);
     nota=`Atualizado em ${dt(cfg.kmPainelData)}.`+(dias>=14?` Faz ${dias} dias, o valor real pode ser maior.`:'');
   }
   h+=`<p class="help">${nota}</p></div>`;
   if(!m.size){
-    h+='<p class="dica" style="margin:10px 0 0">Ao lançar uma troca na categoria Pneu, Pastilha, Relação ou Óleo, informe o km total do painel e, se quiser, o km da próxima troca. Aqui aparece quanto cada peça durou e quanto falta.</p>';
+    h+='<p class="dica" style="margin:10px 0 0">Para começar, lance uma despesa de Moto na categoria Óleo, Pneu, Pastilha ou Relação. Informe o km do painel e quantos km até a próxima troca. Aqui aparece quanto falta.</p>';
   }else{
     const rows=[...m.entries()].map(([cat,arr])=>{
       arr.sort(cmpItem);
-      const hk=arr.filter(i=>i.kmTotal>0).sort((a,b)=>a.kmTotal-b.kmTotal);
+      const hk=arr.filter(i=>temKm(i.kmTotal)).sort((a,b)=>a.kmTotal-b.kmTotal);
       const lastK=hk.length?hk[hk.length-1]:null,ref=arr[arr.length-1];
-      const alvo=[...arr].reverse().find(i=>i.proxKm>0)?.proxKm||0;
+      let alvo=[...arr].reverse().find(i=>i.proxKm>0)?.proxKm||0;
+      if(!alvo&&cat==='Óleo'&&lastK)alvo=lastK.kmTotal+(cfg.oleoKm>0?cfg.oleoKm:1000);
       return {cat,arr,lastK,ref,alvo,dur:pecaDur(hk),ord:ref.data};
     }).sort((a,b)=>b.ord.localeCompare(a.ord));
     h+='<div style="margin-top:14px">'+rows.map(r=>{
@@ -1139,16 +1201,20 @@ function renderPecas(){
       x+=`<p class="dica" style="margin:4px 0 0">${r.lastK?`Trocado com <b>${KM.format(r.lastK.kmTotal)} km</b>`:'Trocado'} em ${dt(r.ref.data)}.</p>`;
       if(r.alvo>0&&r.lastK){
         const tot=r.alvo-r.lastK.kmTotal;
-        if(pk>0){
-          const rod=Math.max(0,pk-r.lastK.kmTotal),pct=Math.min(100,rod/tot*100),passou=pk>=r.alvo;
-          x+=`<div class="prog${passou?' over':''}"><i style="width:${Math.max(3,pct)}%"></i></div><p class="dica" style="margin:0">${passou?`<b class="neg">Passou ${KM.format(pk-r.alvo)} km</b> do combinado (${KM.format(r.alvo)} km).`:`Trocar com <b>${KM.format(r.alvo)} km</b>. Faltam <b>${KM.format(r.alvo-pk)} km</b>.`}</p>`;
+        if(temPk){
+          const rod=Math.max(0,pk-r.lastK.kmTotal),pct=tot>0?Math.min(100,rod/tot*100):100,passou=pk>=r.alvo;
+          x+=`<div class="prog${passou?' over':''}"><i style="width:${Math.max(3,pct)}%"></i></div><p class="dica" style="margin:0">${passou?`<b class="neg">Hora de trocar.</b> Passou ${KM.format(pk-r.alvo)} km do combinado (${KM.format(r.alvo)} km).`:`Trocar com <b>${KM.format(r.alvo)} km</b>. Faltam <b>${KM.format(r.alvo-pk)} km</b>.`}</p>`;
         }else x+=`<p class="dica" style="margin:4px 0 0">Trocar com <b>${KM.format(r.alvo)} km</b>. Informe o km do painel acima para ver quanto falta.</p>`;
       }else if(r.alvo>0)x+=`<p class="dica" style="margin:4px 0 0">Trocar com <b>${KM.format(r.alvo)} km</b>.</p>`;
+      else if(r.cat==='Óleo'){
+        const lim=cfg.oleoKm>0?cfg.oleoKm:1000,rodou=items.filter(i=>(i.tipo==='ganho'||i.tipo==='viagem')&&i.data>r.ref.data).reduce((a,i)=>a+(i.km||0),0),pct=Math.min(100,rodou/lim*100),passou=rodou>=lim;
+        x+=`<div class="prog${passou?' over':''}"><i style="width:${Math.max(3,pct)}%"></i></div><p class="dica" style="margin:0">${passou?'<b class="neg">Hora de trocar o óleo.</b> ':`Faltam <b>${KM.format(lim-rodou)} km</b>. `}Contando os ${KM.format(rodou)} km dos seus ganhos desde a troca (limite de ${KM.format(lim)} km). Para ficar mais exato, informe o km do painel ao lançar a troca.</p>`;
+      }
       if(r.dur>0)x+=`<p class="dica" style="margin:4px 0 0">A troca anterior durou <b>${KM.format(r.dur)} km</b>.</p>`;
       if(r.ref.ratKm>0){
         const rod=Math.min(r.ref.ratKm,ratInfo[r.ref.id]?.rodado||0);
-        x+=`<p class="dica" style="margin:4px 0 0">Separado até agora, pelos km lançados: <b>${money(r.ref.valor*rod/r.ref.ratKm)}</b> de ${money(r.ref.valor)}.</p>`;
-      }else x+=`<p class="dica" style="margin:4px 0 0">Para a próxima, tenha cerca de <b>${money(r.ref.valor)}</b> separado (valor da última).</p>`;
+        x+=`<p class="dica" style="margin:4px 0 0">Já separado, pelos km que você rodou: <b>${money(r.ref.valor*rod/r.ref.ratKm)}</b> de ${money(r.ref.valor)}.</p>`;
+      }else x+=`<p class="dica" style="margin:4px 0 0">Para a próxima, separe cerca de <b>${money(r.ref.valor)}</b> (o valor da última).</p>`;
       return x+'</div>';
     }).join('')+'</div>';
   }
@@ -1162,8 +1228,9 @@ $('g-pecas').addEventListener('click',e=>{
 });
 $('g-pecas').addEventListener('change',e=>{
   if(e.target.id!=='pc-km')return;
-  const v=parseKm(e.target.value);
-  saveCfgObj({kmPainel:v>0?v:0,kmPainelData:v>0?iso(new Date()):''});
+  const raw=e.target.value.trim();
+  if(raw==='')saveCfgObj({kmPainel:0,kmPainelData:''});
+  else{const v=parseKm(raw);saveCfgObj({kmPainel:v>0?v:0,kmPainelData:iso(new Date())})}
 });
 
 function diaLabel(s){
@@ -1196,7 +1263,7 @@ function renderHist(){
       if(it.tipo==='moto')t=it.categoria||'Moto';
       let det=[it.lugar,it.obs];
       if(it.tipo==='ganho'&&it.kmIni!=null)det=[`painel ${KM.format(it.kmIni)} → ${KM.format(it.kmFim)}`,it.lugar,it.obs];
-      if(it.tipo==='moto'&&it.ratKm>0)det=[`diluído em ${KM.format(it.ratKm)} km`,it.lugar,it.obs];
+      if(it.tipo==='moto'&&it.ratKm>0)det=[`dividido em ${KM.format(it.ratKm)} km`,it.lugar,it.obs];
       if(it.tipo==='comb'&&estMode())det=[it.lugar,it.obs,'só registro: o combustível é estimado pelos km'];
       if(it.tipo==='viagem'){
         t+=` · ${KM.format(it.km||0)} km`;
@@ -1249,19 +1316,20 @@ const fmtIn=n=>n?String(n).replace('.',','):'';
 const ratDef=c=>c==='Óleo'?(cfg.oleoKm||1000):/^Pneu/.test(c)||c==='Peças'?10000:c==='Relação (corrente)'?15000:5000;
 const cmpItem=(a,b)=>a.data.localeCompare(b.data)||(a.createdAt||0)-(b.createdAt||0);
 function pecaHist(cat,exceto){
-  return items.filter(i=>i.tipo==='moto'&&(i.categoria||'Moto')===cat&&i.kmTotal>0&&i.id!==exceto).sort((a,b)=>a.kmTotal-b.kmTotal);
+  return items.filter(i=>i.tipo==='moto'&&(i.categoria||'Moto')===cat&&temKm(i.kmTotal)&&i.id!==exceto).sort((a,b)=>a.kmTotal-b.kmTotal);
 }
 function pecaDur(h){return h.length>=2?h[h.length-1].kmTotal-h[h.length-2].kmTotal:0}
 function updPeca(){
-  const cat=$('f-cat').value,h=pecaHist(cat,editing?.id),kmt=parseKm($('f-kmt').value),dur=pecaDur(h);
+  const cat=$('f-cat').value,h=pecaHist(cat,editing?.id),rawKt=$('f-kmt').value.trim(),hasKt=rawKt!=='',kmt=parseKm(rawKt),dur=pecaDur(h);
+  $('f-manut').classList.toggle('nomanut',!(MANUT.includes(cat)||hasKt||$('f-kmp').value.trim()!==''));
   let t='';
   if(h.length){const u=h[h.length-1];t=`Última troca de ${cat.toLowerCase()}: com ${KM.format(u.kmTotal)} km.`+(dur>0?` A anterior durou ${KM.format(dur)} km.`:'')}
-  else t='Digite o km que está no painel hoje. Na próxima troca eu mostro quanto durou.';
+  else t='Digite o km que está no painel agora (se a moto é zerada, digite 0). Na próxima troca eu mostro quanto durou.';
   $('f-kmt-h').textContent=t;
   let sug=0,why='';
-  if(kmt>0){
+  if(hasKt){
     if(cat==='Óleo'){sug=kmt+(cfg.oleoKm||1000);why=`óleo a cada ${KM.format(cfg.oleoKm||1000)} km`}
-    else if(h.length){const u=h[h.length-1];const d=u.kmTotal>0&&h.length>=2?pecaDur(h):0;if(d>0){sug=kmt+d;why=`a última durou ${KM.format(d)} km`}}
+    else if(h.length){const u=h[h.length-1];const d=temKm(u.kmTotal)&&h.length>=2?pecaDur(h):0;if(d>0){sug=kmt+d;why=`a última durou ${KM.format(d)} km`}}
   }
   $('f-kmp').placeholder=sug>0?'Ex.: '+Math.round(sug):'Ex.: 36.200';
   $('f-kmp-h').textContent=sug>0?`Sugestão: ${KM.format(Math.round(sug))} km (${why}). Só um combinado seu, pode mudar.`:'É um alvo seu para ter noção. Pode deixar em branco.';
@@ -1310,7 +1378,7 @@ function updHint(){
   else el.textContent=`Preço da gasolina: ${money(p)} por litro.`;
 }
 function toForm(it){
-  return {tipo:it.tipo,valor:fmtIn(it.valor),data:it.data,lugar:it.lugar||'',obs:it.obs||'',corridas:it.corridas||1,km:fmtIn(it.km),ini:fmtIn(it.kmIni),fim:fmtIn(it.kmFim),litros:fmtIn(it.litros),cat:it.categoria||'Manutenção',rat:it.ratKm>0?'1':'',ratkm:fmtIn(it.ratKm),kmt:fmtIn(it.kmTotal),kmp:fmtIn(it.proxKm),horas:fmtHoras(horasMs(it))};
+  return {tipo:it.tipo,valor:fmtIn(it.valor),data:it.data,lugar:it.lugar||'',obs:it.obs||'',corridas:it.corridas||1,km:fmtIn(it.km),ini:fmtIn(it.kmIni),fim:fmtIn(it.kmFim),litros:fmtIn(it.litros),cat:it.categoria||'Manutenção',rat:it.ratKm>0?'1':'',ratkm:fmtIn(it.ratKm),kmt:temKm(it.kmTotal)?String(it.kmTotal).replace('.',','):'',kmp:fmtIn(it.proxKm),horas:fmtHoras(horasMs(it))};
 }
 function openSheet(it,vals){
   editing=it||null;delArm=false;
@@ -1322,6 +1390,7 @@ function openSheet(it,vals){
   $('f-rat').checked=!!f.rat;$('f-ratkm').value=f.ratkm||'';$('f-kmt').value=f.kmt||'';$('f-kmp').value=f.kmp||'';
   warnKey='';
   $('f-auto').checked=autoOn();litManual=!!(f.litros&&String(f.litros).trim());
+  $('f-mais').open=!!(f.ini||f.fim||f.horas||f.rat||f.obs||(f.tipo==='ganho'&&f.lugar)||(+f.corridas>1));
   updKm();updRat();updPeca();
   setTipo(f.tipo);
   autoLit();updHint();
@@ -1331,7 +1400,7 @@ function openSheet(it,vals){
   if(!vals)setTimeout(()=>$('f-valor').focus(),60);
 }
 function closeSheet(){$('bg').classList.remove('on');editing=null}
-function showErr(m){$('err').textContent=m}
+function showErr(m){$('err').textContent=m;if(!/^Informe o valor/.test(m))$('f-mais').open=true}
 function formState(){
   if(!$('bg').classList.contains('on'))return null;
   return {id:editing?.id||null,tipo:ftipo,valor:$('f-valor').value,data:$('f-data').value,lugar:$('f-lugar').value,obs:$('f-obs').value,corridas:$('f-corridas').value,km:$('f-km').value,ini:$('f-ini').value,fim:$('f-fim').value,litros:$('f-litros').value,cat:$('f-cat').value,rat:$('f-rat').checked?'1':'',ratkm:$('f-ratkm').value,kmt:$('f-kmt').value,kmp:$('f-kmp').value};
@@ -1362,21 +1431,21 @@ async function salvar(){
   }
   if(ftipo==='moto'){
     obj.categoria=$('f-cat').value;
-    const kt=parseKm($('f-kmt').value),kp=parseKm($('f-kmp').value);
-    if(kp>0&&!(kt>0))return showErr('Para marcar a próxima troca, informe também o km total da moto agora.');
-    if(kt>0&&kp>0&&kp<=kt)return showErr('O km da próxima troca precisa ser maior que o km de agora.');
-    if(kt>0)obj.kmTotal=kt;
+    const rawKt=$('f-kmt').value.trim(),hasKt=rawKt!=='',kt=parseKm(rawKt),kp=parseKm($('f-kmp').value);
+    if(kp>0&&!hasKt)return showErr('Para marcar a próxima troca, informe também o km do painel agora.');
+    if(hasKt&&kp>0&&kp<=kt)return showErr('O km da próxima troca precisa ser maior que o km de agora.');
+    if(hasKt)obj.kmTotal=kt;
     if(kp>0)obj.proxKm=kp;
     if($('f-rat').checked){
       const rk=parseKm($('f-ratkm').value);
-      if(!(rk>0))return showErr('Informe em quantos km diluir a despesa, ou desligue o rateio.');
+      if(!(rk>0))return showErr('Informe em quantos km dividir o custo, ou desligue essa opção.');
       obj.ratKm=rk;
     }
   }
   const id=editing?.id||newId();
   closeSheet();
   await put(id,obj);
-  if(obj.kmTotal>(cfg.kmPainel||0))saveCfgObj({kmPainel:obj.kmTotal,kmPainelData:iso(new Date())});
+  if(temKm(obj.kmTotal)&&(!(cfg.kmPainel>0||cfg.kmPainelData)||obj.kmTotal>(cfg.kmPainel||0)))saveCfgObj({kmPainel:obj.kmTotal,kmPainelData:iso(new Date())});
 }
 function addFixo(){
   const nome=$('f-fnome').value.trim(),valor=parseMoney($('f-fvalor').value);
@@ -1435,6 +1504,7 @@ $('f-rat').addEventListener('change',()=>{if($('f-rat').checked&&!$('f-ratkm').v
 $('f-ratkm').addEventListener('input',updRat);
 $('f-cat').addEventListener('change',()=>{if($('f-rat').checked)$('f-ratkm').value=ratDef($('f-cat').value);updRat();updPeca()});
 $('f-kmt').addEventListener('input',updPeca);
+$('f-kmp').addEventListener('input',updPeca);
 $('f-ini').addEventListener('input',updKm);
 $('f-fim').addEventListener('input',updKm);
 $('f-valor').addEventListener('input',()=>{autoLit();updHint();updRat()});
@@ -1955,7 +2025,7 @@ function renderAcoes(){
 }
 function v3Resumo(){
   const vazio=mode!=='loading'&&items.length===0;
-  for(const id of ['semcard','conqcard'])$(id).hidden=vazio;
+  for(const id of ['semcard','conqcard','maisdet'])$(id).hidden=vazio;
   renderAcoes();renderMetas();renderAvisosV3();
   if(!vazio){renderSemanas();renderConquistas()}
 }
@@ -2236,8 +2306,6 @@ function htmlEquilibrio(){
   const falta=e.eq-e.ganho;
   return `<div class="eqb"><b>Ponto de equilíbrio de hoje: ${money(e.eq)}</b><span>${falta>0?`Faltam <b>${money(falta)}</b> para o dia começar a dar lucro.`:'<b class="pos">Já passou do equilíbrio, o resto é lucro.</b>'}</span><small>Soma o combustível e os gastos da moto do seu dia médio${e.fx>0?` mais ${money(e.fx)} de gastos fixos por dia`:''}${e.n<3?' (por enquanto só os fixos e o que você gastou hoje, faltam dias para a média)':''}.</small></div>`;
 }
-const _renderMetas=renderMetas;
-renderMetas=function(){_renderMetas();const el=$('metascard');el.insertAdjacentHTML('beforeend',htmlEquilibrio())};
 const BK_K='kmoto-ultbackup',PRIM_K='kmoto-prim';
 const lerLS=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const gravaLS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -2275,32 +2343,47 @@ for(const ev of ['pointerup','pointercancel','scroll'])document.addEventListener
 document.addEventListener('click',e=>{if(lpFired&&Date.now()-lpFired<700&&e.target.closest('.row[data-id]')){e.stopPropagation();e.preventDefault();lpFired=0}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.row[data-id]'))e.preventDefault()});
 
+
+/* ---------- trava a rolagem da tela de baixo quando há janela aberta ---------- */
+(function(){
+  const ids=['bg','bg2','bg3','rel','corrido'];
+  const aberto=()=>ids.some(id=>{const e=document.getElementById(id);return e&&(e.classList.contains('on')||(e.classList.contains('ov')&&!e.hidden))});
+  const upd=()=>document.documentElement.classList.toggle('travado',aberto());
+  const mo=new MutationObserver(upd);
+  for(const id of ids){const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['class','hidden']})}
+  upd();
+})();
+
 /* ---------- tutorial ---------- */
 const TOUR=[
-  {tab:'resumo',sel:'.hero',title:'Bem-vindo ao KMoto',x:'Este é o seu lucro de verdade, o valor que sobra no seu bolso: o que você ganhou menos combustível, gastos da moto e gastos fixos. Não é o bruto do aplicativo.'},
-  {tab:'resumo',sel:'#periodos',title:'Escolha o período',x:'Troque entre Hoje, 7 dias, Mês e Tudo. Todos os números e os gráficos desta tela seguem o período que você escolher.'},
-  {tab:'resumo',sel:'.tiles',title:'Ganhos e gastos',x:'À esquerda, quanto entrou. À direita, quanto saiu, separado em combustível e gastos da moto. O combustível é calculado pelos km que você roda.'},
-  {tab:'resumo',sel:'#hojecard',title:'Meta do dia',x:'Defina uma meta diária e veja quanto falta. Aqui também aparecem os km de hoje, o ganho por km, os gastos e o lucro do dia.'},
-  {tab:'resumo',sel:'.fabw',title:'Começar a trabalhar',x:'Ao sair para trabalhar, toque no play e confirme o km do painel. O play vira pause, e aparece um botão de stop ao lado. Ele mostra há quanto tempo você está trabalhando e avisa se você esquecer a viagem aberta.'},
-  {tab:'resumo',sel:'.fabw',title:'Pausar e terminar',x:'Parou para almoçar? Toque no pause e o tempo não conta. Ao terminar, toque em stop e confirme. Depois informe o km final, quanto ganhou e onde trabalhou. Você ainda pode corrigir as horas ali mesmo.'},
-  {tab:'resumo',sel:'#hcard',title:'Valor por hora',x:'Com as horas registradas, o app mostra quanto você ganha e quanto sobra por hora. Também aparece por viagem no histórico e por app ou loja.'},
-  {tab:'resumo',sel:'#dow-sec',title:'Melhores dias',x:'Compara os dias da semana para você ver em qual compensa mais trabalhar. Precisa de pelo menos 3 dias de uso.'},
-  {tab:'resumo',sel:'#metascard',title:'Metas e previsão',x:'Acompanhe a meta da semana e do mês, veja quanto precisa ganhar por dia, a previsão de como o mês fecha e o ponto de equilíbrio: quanto o dia precisa render para começar a dar lucro.'},
-  {tab:'resumo',sel:'#acoes',title:'Relatórios e atalhos',x:'Em Relatórios estão o resumo do mês e do ano, os melhores horários e a gasolina por semana. O Modo dia corrido deixa a tela grande para olhar rápido. Também dá para compartilhar o dia em imagem, anotar o dia (chuva, trânsito) e marcar folga.'},
-  {tab:'resumo',sel:'#conqcard',title:'Conquistas',x:'Veja a sequência de dias batendo a meta e ganhe selos. Dia sem trabalhar? Marque como folga para não perder a sequência.'},
-  {tab:'resumo',sel:'#b-lancar',title:'Lançamentos avulsos',x:'Use o Lançar para o que não é uma viagem. Ganho: um valor recebido. Combustível: digite quanto pagou e os litros aparecem sozinhos. Moto: manutenção, peças, seguro, IPVA.'},
-  {tab:'gastos',sel:'#g-limite',title:'Limite do mês',x:'Defina quanto você quer gastar no mês com a moto. A barra mostra quanto já foi e avisa quando você passar do limite.'},
-  {tab:'gastos',sel:'#g-fixos',title:'Gastos fixos',x:'Cadastre parcela da moto, seguro, plano do celular, IPVA. Cada um é dividido por dia e entra no cálculo do lucro. Você pode desligar isso em Ajustes.'},
-  {tab:'gastos',sel:'#g-onde',title:'Para onde vai o dinheiro',x:'O mês dividido por categoria, da maior para a menor. Serve para ver rápido o que mais pesa no seu bolso.'},
-  {tab:'gastos',sel:'#g-rat',title:'Despesas diluídas',x:'Ao lançar uma despesa da moto, você pode ligar "Ratear pelos km". O valor é diluído nos km que você roda, em vez de pesar num dia só. Vem desligado, é você quem escolhe.'},
-  {tab:'gastos',sel:'#g-oleo',title:'Troca de óleo',x:'Lance a troca na categoria Óleo e o app conta os km rodados desde então. Quando chegar no limite que você definiu em Ajustes, ele avisa.'},
-  {tab:'gastos',sel:'#g-pecas',title:'Peças e próximas trocas',x:'Ao trocar pneu, pastilha ou relação, informe o km total do painel e, se quiser, com quantos km trocar de novo. Aqui você vê quanto cada peça durou, quanto falta e quanto deixar separado. Atualize o km do painel quando lembrar.'},
-  {tab:'hist',sel:'#filtros',title:'Histórico',x:'Todos os lançamentos, dia por dia. Filtre por tipo e toque em um item para editar. Tocando em uma viagem, você corrige as horas. Em Selecionar, você marca vários e apaga de uma vez. Segure um item para selecionar vários e apagar de uma vez. Se apagar sem querer, o botão Desfazer aparece por alguns segundos.'},
-  {tab:'ajustes',sel:'#a-card1',title:'Combustível',x:'Informe o preço da gasolina e quantos km a moto faz por litro. É com isso que o app calcula o combustível pelos km e os litros de cada abastecimento.'},
-  {tab:'ajustes',sel:'#a-card2',title:'Meta e limites',x:'Aqui ficam a meta diária, o limite de gastos do mês, a cada quantos km trocar o óleo e se os gastos fixos entram no lucro.'},
-  {tab:'ajustes',sel:'#a-folgas',title:'Folgas e vencimentos',x:'Cadastre seus dias de folga e as datas de IPVA, seguro e CNH. O app avisa 15 dias antes de vencer. Em Aparência você escolhe o tema claro, escuro ou automático.'},
-  {tab:'ajustes',sel:'#a-backup',title:'Backup',x:'Copie ou baixe o backup de tempos em tempos e guarde no WhatsApp ou no Drive. Se trocar de celular ou perder os dados, cole aqui para restaurar.'},
-  {tab:'resumo',sel:null,title:'Tudo pronto',x:'Comece tocando no play quando for trabalhar. Você pode rever este tutorial em Ajustes. O app está em beta, então se algo parecer estranho, avise o desenvolvedor.'}
+  {tab:"resumo",sel:".hero",title:"Bem-vindo ao KMoto",x:"Este tutorial leva uns 3 minutos. Aqui em cima está o seu lucro de verdade: o que você ganhou menos combustível, gastos da moto e gastos fixos. Não é o valor bruto do aplicativo de entrega. Você pode pular e rever tudo depois em Ajustes, na parte Ajuda."},
+  {tab:"resumo",sel:"#periodos",title:"Escolha o período",x:"Toque em Hoje, 7 dias, Mês ou Tudo. O lucro, os ganhos e os gastos logo abaixo mudam conforme o período escolhido."},
+  {tab:"resumo",sel:".tiles",title:"Ganhos e gastos",x:"À esquerda, o que entrou: o total e a média por corrida. À direita, o que saiu, separado em combustível e gastos da moto. O combustível é calculado pelos km que você roda."},
+  {tab:"resumo",sel:"#hojecard",title:"Meta do dia",x:"Mostra quanto você já fez hoje e quanto falta para a sua meta diária. Mais abaixo, o ponto de equilíbrio: é quanto o dia precisa render só para pagar combustível, gastos da moto e a parte dos gastos fixos. Passou disso, é lucro. Também aparecem o lucro de hoje, os gastos, o ganho por hora e os km."},
+  {tab:"resumo",sel:"#metascard",title:"Metas e previsão",x:"Veja a meta da semana e a do mês, com a barra de progresso. O app diz quanto você precisa ganhar por dia para bater a meta do mês e prevê como o mês vai fechar, pelo seu ritmo. A previsão aparece depois de 3 dias trabalhados. As metas você define em Ajustes."},
+  {tab:"resumo",sel:".fabw",title:"Começar a trabalhar",x:"É o botão redondo da barra de baixo. Ao sair para trabalhar, toque no play e digite o km que está no painel da moto. O app começa a contar as horas. Se você esquecer a viagem aberta, ele avisa."},
+  {tab:"resumo",sel:".fabw",title:"Pausar e terminar",x:"Parou para almoçar? Toque em pause: o tempo parado não conta. Ao terminar, toque em stop e confirme. Digite o km final, quanto ganhou e onde trabalhou (e, se quiser, quantas corridas fez). As horas podem ser corrigidas ali mesmo."},
+  {tab:"resumo",sel:"#acoes",title:"Atalhos",x:"Relatórios: resumo do mês e do ano, melhores horários e gasolina por semana. Modo dia corrido: tela grande para olhar rápido enquanto trabalha. Compartilhar o dia: gera uma imagem do seu dia. Anotar o dia: marque chuva, trânsito e outras coisas. Hoje é folga: o dia não quebra a sua sequência de metas."},
+  {tab:"resumo",sel:"#maisdet",det:"#maisdet",title:"Mais detalhes",x:"Aqui dentro ficam as informações extras. Está fechado para a tela principal ficar limpa. Toque para abrir quando quiser olhar com calma."},
+  {tab:"resumo",sel:"#hcard",det:"#maisdet",title:"Valor por hora",x:"Com as horas registradas, o app mostra quanto você ganha e quanto sobra por hora trabalhada. Também aparece por viagem, no histórico, e por app ou loja."},
+  {tab:"resumo",sel:"#conqcard",det:"#maisdet",title:"Conquistas",x:"Veja quantos dias seguidos você bateu a meta e ganhe selos. Dia sem trabalhar? Marque como folga para não perder a sequência."},
+  {tab:"resumo",sel:"#dow-sec",det:"#maisdet",title:"Melhores dias",x:"Compara os dias da semana para você ver em qual compensa mais trabalhar. Precisa de pelo menos 3 dias de uso."},
+  {tab:"resumo",sel:"#b-lancar",title:"Lançar",x:"Use para tudo o que não é uma viagem pelo play. Ganho: um valor que entrou. Combustível: digite quanto pagou e os litros aparecem sozinhos. Moto: óleo, pneu, peça, seguro, multa. Só o valor é obrigatório. O que for opcional fica em Mais opções."},
+  {tab:"gastos",sel:"#g-limite",title:"Limite do mês",x:"Defina quanto você quer gastar no mês com a moto. A barra mostra quanto já foi e avisa quando passar do limite."},
+  {tab:"gastos",sel:"#g-fixos",title:"Gastos fixos",x:"Cadastre parcela da moto, seguro, plano do celular, IPVA. Cada um é dividido pelos dias e entra no cálculo do lucro. Exemplo: parcela de R$ 300 por mês são R$ 10 por dia. Você pode desligar isso em Ajustes."},
+  {tab:"gastos",sel:"#g-onde",title:"Para onde vai o dinheiro",x:"O mês dividido por categoria, da maior para a menor. Serve para ver rápido o que mais pesa no seu bolso."},
+  {tab:"gastos",sel:"#g-rat",title:"Despesas divididas pelos km",x:"Um pneu de R$ 400 pesa num dia só e estraga o lucro dele. Ao lançar uma despesa da moto, em Mais opções, você pode ligar Dividir o custo pelos km. Exemplo: R$ 400 em 10.000 km. A cada km que você roda, um pedaço entra no lucro. Vem desligado, quem escolhe é você."},
+  {tab:"gastos",sel:"#g-pecas",title:"Manutenção da moto",x:"Óleo, pneus, pastilhas, relação e peças ficam aqui. Para controlar a troca de óleo: toque em Lançar, escolha Moto, categoria Óleo, digite o valor, o km do painel agora e com quantos km trocar de novo (já vem uma sugestão). Depois o app mostra a barra com quanto falta."},
+  {tab:"gastos",sel:"#pc-km",title:"Km do painel hoje",x:"Digite aqui o km que está no painel da moto hoje. Se a moto é zerada e você quer contar a partir do começo, digite 0. Atualize de vez em quando: o app não sabe os km que você roda fora do trabalho."},
+  {tab:"hist",sel:"#filtros",title:"Histórico",x:"Todos os lançamentos, dia por dia. Filtre por tipo e toque em um item para editar. Tocando em uma viagem, você corrige as horas. Para apagar vários, segure um item e toque nos outros. Se apagar sem querer, o botão Desfazer aparece por alguns segundos."},
+  {tab:"ajustes",sel:"#a-card1",title:"Combustível",x:"Informe o preço da gasolina e quantos km a moto faz por litro. É com isso que o app calcula o combustível pelos km e os litros de cada abastecimento."},
+  {tab:"ajustes",sel:"#a-card2",title:"Suas metas",x:"Defina a meta por dia, por semana e por mês. Elas aparecem na tela principal com a barra de progresso. Pode deixar em branco o que não quiser usar."},
+  {tab:"ajustes",sel:"#a-adv",det:"#a-adv",title:"Mais ajustes",x:"Aqui ficam coisas que você mexe poucas vezes: como o combustível entra no lucro, o limite de gastos do mês, de quantos em quantos km trocar o óleo, o tema claro ou escuro, as folgas e os vencimentos."},
+  {tab:"ajustes",sel:"#a-folgas",det:"#a-adv",title:"Folgas",x:"Marque os dias em que você não trabalha. Eles não quebram a sequência de metas e ficam fora da previsão do mês."},
+  {tab:"ajustes",sel:"#a-venc",det:"#a-adv",title:"Vencimentos",x:"Cadastre IPVA, licenciamento, seguro e CNH. O app avisa 15 dias antes de vencer, na tela principal."},
+  {tab:"ajustes",sel:"#a-backup",title:"Backup",x:"Copie ou baixe o backup uma vez por semana e guarde no WhatsApp ou no Drive. Seus dados ficam só no celular: se desinstalar o app ou trocar de aparelho, é com o backup que você recupera tudo."},
+  {tab:"ajustes",sel:"#a-ajuda",title:"Ajuda",x:"Aqui embaixo tem o passo a passo de tudo: como começar a trabalhar, lançar gastos, controlar o óleo, entender as metas e fazer backup. Toque no assunto para abrir."},
+  {tab:"resumo",sel:null,title:"Tudo pronto",x:"Comece tocando no play quando for trabalhar. Para rever este tutorial, vá em Ajustes e toque em Ver o tutorial das telas. O app está em beta: se algo parecer estranho, avise o desenvolvedor."}
 ];
 const TFLAG='controle-moto-tour';
 let tourOn=false,tourI=0,tourChecked=false;
@@ -2324,6 +2407,7 @@ function startTour(){tourOn=true;lockPage(true);$('tour').hidden=false;showStep(
 function showStep(i){
   tourI=i;const s=TOUR[i];
   if(tab!==s.tab){sel=false;selIds.clear();tab=s.tab;if(tab==='ajustes')fillAjustes();render();scrollTo(0,0)}
+  for(const d of document.querySelectorAll('details.maisdet'))d.open=!!(s.det&&d.matches(s.det));
   $('tour-n').textContent=`${i+1} de ${TOUR.length}`;
   $('tour-t').textContent=s.title;$('tour-x').textContent=s.x;
   $('tour-dots').innerHTML=TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
