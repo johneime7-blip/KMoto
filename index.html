@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KMoto</title>
 <meta name="theme-color" content="#090E14">
+<script>try{var _t=localStorage.getItem("kmoto-tema");if(_t==="claro")document.documentElement.setAttribute("data-theme","light");else if(_t==="escuro")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -97,6 +98,7 @@ h2.sec small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;co
 .empty p{margin:0 0 12px;color:var(--mute)}
 </style>
 <div class="avisov" id="avisov" role="alert" hidden></div>
+<div id="avisosv3"></div>
 <section class="hero" aria-label="Resumo do período">
   <div class="chips" id="periodos">
     <button class="chip" type="button" data-p="hoje">Hoje</button>
@@ -114,9 +116,13 @@ h2.sec small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;co
   <article class="tile s"><h3>Gastos</h3><div class="v" id="t-s">R$ 0,00</div><div class="sub" id="t-ss"></div></article>
 </div>
 <section class="card" id="hojecard" aria-label="Hoje"></section>
+<div class="acoes" id="acoes" aria-label="Atalhos"></div>
+<section class="card" id="metascard" aria-label="Metas e previsão"></section>
 <section class="card" id="viagemcard" aria-label="Viagem"></section>
 <section class="card" id="kmcard" aria-label="Valor por km"></section>
 <section class="card" id="hcard" aria-label="Valor por hora"></section>
+<section class="card" id="semcard" aria-label="Comparar semanas"></section>
+<section class="card" id="conqcard" aria-label="Conquistas"></section>
 <div class="empty" id="vazio" hidden><p>Nenhum lançamento ainda. Toque em play para iniciar uma viagem, ou lance um ganho avulso.</p><button class="btn" type="button" data-novo>Lançar um ganho</button></div>
 
 <div id="corpo">
@@ -221,6 +227,7 @@ h2.sec small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;co
   <button class="chip" type="button" data-f="comb">Combustível</button>
   <button class="chip" type="button" data-f="moto">Moto</button>
 </div>
+<p class="dica" id="hhint" style="margin:2px 2px 6px">Segure um item para selecionar vários.</p>
 <div id="lista"></div>
 </main>
 
@@ -247,11 +254,31 @@ textarea.in{min-height:110px;resize:vertical;font-size:13px}
   <h3>Meta e limites</h3>
   <div class="set" style="margin-top:10px"><label class="lbl" for="a-meta">Meta diária (R$)</label><input class="in" id="a-meta" inputmode="decimal" placeholder="0,00"></div>
   <div class="set"><label class="lbl" for="a-metabase">A meta vale para</label><select class="in" id="a-metabase"><option value="ganho">Ganhos do dia</option><option value="lucro">Lucro do dia (ganhos menos gastos)</option></select></div>
+  <div class="set"><label class="lbl" for="a-metasem">Meta da semana (R$)</label><input class="in" id="a-metasem" inputmode="decimal" placeholder="0,00"></div>
+  <div class="set"><label class="lbl" for="a-metames">Meta do mês (R$)</label><input class="in" id="a-metames" inputmode="decimal" placeholder="0,00"></div>
   <div class="set"><label class="lbl" for="a-limite">Limite de gastos do mês (R$)</label><input class="in" id="a-limite" inputmode="decimal" placeholder="0,00"></div>
   <div class="set"><label class="lbl" for="a-oleo">Trocar o óleo a cada (km)</label><input class="in" id="a-oleo" inputmode="numeric" placeholder="1000"></div>
   <div class="set"><label class="inline"><input type="checkbox" id="a-fixos" checked> Descontar gastos fixos no lucro</label>
     <p class="help">Cada gasto fixo vira um valor por dia (mensal ÷ 30, anual ÷ 365) e entra nos gastos do período.</p></div>
   <p class="okmsg" id="a-ok" role="status"></p>
+</section>
+<section class="card" id="a-extras">
+  <h3>Aparência</h3>
+  <div class="set" style="margin-top:10px"><label class="lbl" for="a-tema">Tema</label><select class="in" id="a-tema"><option value="auto">Automático (segue o celular)</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select></div>
+</section>
+<section class="card" id="a-folgas">
+  <h3>Dias de folga</h3>
+  <p class="dica" style="margin-top:4px">Folgas não quebram a sequência de metas e ficam fora da previsão do mês.</p>
+  <div id="folgas-lista"></div>
+  <div class="addfx"><div class="full"><label class="lbl" for="f-fdata">Data da folga</label><input class="in" type="date" id="f-fdata"></div><button class="btn full" type="button" id="btn-folga">Adicionar folga</button></div>
+  <p class="err" id="fo-err" role="alert"></p>
+</section>
+<section class="card" id="a-venc">
+  <h3>Vencimentos</h3>
+  <p class="dica" style="margin-top:4px">IPVA, licenciamento, seguro, CNH. O app avisa 15 dias antes.</p>
+  <div id="venc-lista"></div>
+  <div class="addfx"><div class="full"><label class="lbl" for="f-vnome">Nome</label><input class="in" id="f-vnome" placeholder="Ex.: IPVA"></div><div class="full"><label class="lbl" for="f-vdata">Vence em</label><input class="in" type="date" id="f-vdata"></div><label class="inline full"><input type="checkbox" id="f-vanual"> Repetir todo ano</label><button class="btn full" type="button" id="btn-venc">Adicionar vencimento</button></div>
+  <p class="err" id="ve-err" role="alert"></p>
 </section>
 <section class="card" id="a-conta">
   <h3>Seus dados no aparelho</h3>
@@ -357,7 +384,7 @@ form[data-t="ganho"] .x-ganho,form[data-t="comb"] .x-comb,form[data-t="moto"] .x
         <div class="xt x-ganho"><label class="lbl" for="f-km">Km rodados</label><input class="in" id="f-km" inputmode="decimal" placeholder="0"></div>
         <div class="xt x-comb"><label class="lbl" for="f-litros">Litros (opcional)</label><input class="in" id="f-litros" inputmode="decimal" placeholder="0,0"></div>
         <div class="xt x-moto"><label class="lbl" for="f-cat">Categoria</label>
-          <select class="in" id="f-cat"><option>Manutenção</option><option>Óleo</option><option>Pneu dianteiro</option><option>Pneu traseiro</option><option>Pastilha dianteira</option><option>Pastilha traseira</option><option>Relação (corrente)</option><option>Pneus</option><option>Peças</option><option>Documentos e IPVA</option><option>Seguro</option><option>Lavagem</option><option>Outros</option></select></div>
+          <select class="in" id="f-cat"><option>Manutenção</option><option>Óleo</option><option>Pneu dianteiro</option><option>Pneu traseiro</option><option>Pastilha dianteira</option><option>Pastilha traseira</option><option>Relação (corrente)</option><option>Pneus</option><option>Peças</option><option>Documentos e IPVA</option><option>Seguro</option><option>Lavagem</option><option>Multa</option><option>Taxa de saque</option><option>Outros</option></select></div>
       </div>
       <div class="xt x-ganho">
         <div class="two">
@@ -449,12 +476,34 @@ form[data-t="ganho"] .x-ganho,form[data-t="comb"] .x-comb,form[data-t="moto"] .x
       <div class="fld" id="v-ganho-w"><label class="lbl" for="v-ganho">Quanto você ganhou no dia (R$)</label><input class="in" id="v-ganho" inputmode="decimal" placeholder="0,00"></div>
       <div class="fld" id="v-lugar-w"><label class="lbl" for="v-lugar">Trabalhou em (app ou loja, opcional)</label><input class="in" id="v-lugar" list="lugares-lista" placeholder="Ex.: iFood, Pizzaria XX"></div>
       <div class="fld" id="v-horas-w"><label class="lbl" for="v-horas">Horas trabalhadas</label><input class="in" id="v-horas" inputmode="text" placeholder="Ex.: 3:20"><p class="dica" id="v-horas-h" style="margin:6px 0 0"></p></div>
+      <div class="fld" id="v-corridas-w"><label class="lbl" for="v-corridas">Número de corridas (opcional)</label><input class="in" id="v-corridas" inputmode="numeric" placeholder="Ex.: 18"></div>
       <div id="v-prev" style="margin-bottom:8px"></div>
       <p class="err" id="v-err" role="alert"></p>
       <div class="acts"><button class="btn del" type="button" id="v-del" hidden>Excluir</button><button class="btn" type="submit" id="v-ok">Iniciar viagem</button></div>
     </form>
   </div>
 </div>
+
+<div class="ov" id="rel" hidden role="dialog" aria-modal="true" aria-label="Relatórios"><div class="ov-in">
+  <div class="ov-top"><h2>Relatórios</h2><button class="chip" type="button" data-relclose>Fechar</button></div>
+  <div id="rel-body"></div>
+</div></div>
+<div class="ov co" id="corrido" hidden role="dialog" aria-modal="true" aria-label="Modo dia corrido"><div class="ov-in">
+  <div class="ov-top"><h2>Dia corrido</h2><button class="chip" type="button" data-corridoclose>Fechar</button></div>
+  <p class="co-st" id="co-st"></p>
+  <div class="co-t" id="co-t">0:00:00</div>
+  <div class="minis co-m"><div class="mini"><span>Ganho hoje</span><b id="co-g">R$ 0,00</b></div><div class="mini"><span>Km hoje</span><b id="co-km">0</b></div><div class="mini"><span>Ganho por hora</span><b id="co-h">—</b></div></div>
+  <div class="co-btns"><button class="co-play" id="co-play" type="button" data-corplay aria-label="Iniciar viagem"></button><button class="co-stop" id="co-stop" type="button" data-corstop aria-label="Finalizar viagem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.2"/></svg></button></div>
+  <p class="dica co-l" id="co-lbl"></p>
+</div></div>
+<div class="bg" id="bg3"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="n-t">
+  <div class="sh-top"><h2 id="n-t">Anotar o dia</h2><button class="x" type="button" id="n-fechar" aria-label="Fechar">×</button></div>
+  <p class="dica" style="margin-bottom:10px">Marque o que aconteceu hoje. Depois o app compara, por exemplo, quanto você rende em dia de chuva.</p>
+  <div class="fil" id="n-tags"></div>
+  <div class="fld"><label class="lbl" for="n-texto">Anotação (opcional)</label><textarea class="in" id="n-texto" rows="3" placeholder="Ex.: jogo no estádio, muito movimento à noite"></textarea></div>
+  <div class="acts"><button class="btn del" type="button" id="n-del" hidden>Remover</button><button class="btn" type="button" id="n-ok">Salvar</button></div>
+</div></div>
+<div class="toast3" id="toast3" role="status" hidden></div>
 
 <style id="kmoto-theme">
 /* ===== KMoto: visual moderno em verde limão ===== */
@@ -619,6 +668,60 @@ body.pausado .logo .wheel,body.pausado .mark .wheel{animation-play-state:paused}
 .dwr .sb{font-size:12.5px;color:var(--mute)}
 .dwr .sb b{color:var(--ink);font-weight:600}
 </style>
+<style id="kmoto-v3">
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acoes .btn{margin:0;padding:12px 10px;font-size:14px}
+.acoes .btn:first-child{grid-column:1/-1}
+.mrow{margin-top:10px}.mrow .l{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.mrow .prog{margin:6px 0 0}
+.eqb{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:3px;font-size:14px}
+.eqb small{color:var(--mute);font-size:12.5px}
+.cmp{display:grid;grid-template-columns:1fr auto auto 56px;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cmp:last-of-type{border-bottom:0}.cmp.hd{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:10px}
+.cmp .cl{font-weight:600}.cmp .cv{text-align:right;font-weight:700}.cmp .cv.m{color:var(--mute);font-weight:500}
+.cmp .cd{text-align:right;font-weight:800}.cd.pos{color:var(--gain)}.cd.neg{color:var(--spend)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bdg{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--mute);opacity:.6}
+.bdg i{font-style:normal;filter:grayscale(1)}
+.bdg.on{opacity:1;border:1.5px solid var(--road);background:rgba(184,244,60,.16);color:var(--ink)}.bdg.on i{filter:none}
+.avisov.a3{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px solid var(--road)}
+.avisov.a3 button{border:0;border-radius:10px;padding:7px 12px;font-weight:700;background:var(--road);color:var(--on-road);white-space:nowrap}
+.avisov.a3 .aa{display:flex;gap:6px;flex-shrink:0}
+.ov{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.ov[hidden]{display:none}
+.ov-in{max-width:520px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.ov-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ov-top h2{margin:0;font:800 24px/1 var(--display)}
+.ov .chip{border-color:var(--line);color:var(--ink);background:var(--surface)}
+body.ovopen{overflow:hidden}
+.relnav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#rel .mini b{font-size:19px;white-space:nowrap;overflow-wrap:normal}
+.relnav .chip:disabled{opacity:.35}
+.best{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:3px;font-size:14px}
+.wk,.ano{display:grid;gap:4px;margin-top:10px;align-items:end}
+.wk{grid-template-columns:repeat(8,1fr)}.ano{grid-template-columns:repeat(12,1fr)}
+.wc{display:flex;flex-direction:column;align-items:center;min-width:0}
+.wc .lv{font-size:10.5px;font-weight:600;color:var(--mute);height:14px}
+.wc .wb{width:100%;height:80px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1.5px solid var(--line)}
+.wc .wb i{display:block;width:64%;max-width:26px;min-height:2px;background:var(--road);border-radius:5px 5px 0 0;border:1px solid rgba(0,0,0,.12)}
+.wc .dl{margin-top:5px;font-size:10.5px;color:var(--mute)}
+.fil .chip.tg{border-color:var(--line);color:var(--ink);background:var(--surface)}
+.fil .chip.tg[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.toast3{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:59;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.28);max-width:88vw;text-align:center}
+.toast3[hidden]{display:none}
+.row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.co .ov-in{display:flex;flex-direction:column;min-height:100%;align-items:stretch}
+.co-st{text-align:center;margin:18px 0 0;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-size:14px}
+.co-t{text-align:center;font:800 clamp(56px,20vw,92px)/1.05 var(--display);font-variant-numeric:tabular-nums;margin:6px 0 18px}
+.co-m{grid-template-columns:repeat(3,1fr)}.co-m .mini b{font-size:17px}
+.co-btns{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:30px}
+.co-play{width:140px;height:140px;border-radius:50%;border:0;background:var(--road);color:var(--on-road);display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(184,244,60,.55)}
+.co-play svg{width:62px;height:62px;fill:currentColor}
+.co-play.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.co-stop{width:84px;height:84px;border-radius:50%;border:0;background:#FF6B73;color:#fff;display:grid;place-items:center}
+.co-stop[hidden]{display:none}.co-stop svg{width:38px;height:38px;fill:currentColor}
+.co-l{text-align:center;margin-top:16px}
+</style>
 <style id="kmoto-entrada">
 #entrada{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);background-image:radial-gradient(520px 360px at 90% -40px,rgba(184,244,60,.24),transparent 65%),radial-gradient(440px 340px at -10% 108%,rgba(61,220,151,.14),transparent 65%);transition:opacity .3s,transform .3s}
 #entrada[hidden]{display:none}
@@ -660,7 +763,7 @@ const money=n=>BRL.format(n);
 const sgn=n=>(n<0?'−':'')+BRL.format(Math.abs(n));
 const LS='controle-moto-v1';
 
-const CFG0={preco:0,consumo:0,meta:0,metaBase:'ganho',limite:0,oleoKm:1000,fixosNoLucro:true,combModo:'est',tourVisto:false,kmPainel:0,kmPainelData:''};
+const CFG0={metaSem:0,metaMes:0,preco:0,consumo:0,meta:0,metaBase:'ganho',limite:0,oleoKm:1000,fixosNoLucro:true,combModo:'est',tourVisto:false,kmPainel:0,kmPainelData:''};
 const H1=36e5;
 /* tempo trabalhado: viagem em andamento (desconta pausas) e lançamentos salvos */
 const trabAtivo=(a,agora)=>Math.max(0,(a.pausadoTs||agora||Date.now())-a.inicioTs-(a.pausaMs||0));
@@ -682,7 +785,7 @@ function parseHoras(s){
 }
 const fmtHoras=ms=>{if(!(ms>0))return '';const m=Math.round(ms/6e4);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 const estMode=()=>cfg.combModo!=='real'&&cfg.preco>0&&cfg.consumo>0;
-let docs=[],items=[],fixos=[],ativa=null,cfg={...CFG0};
+let docs=[],items=[],fixos=[],folgas=[],vencs=[],notas=[],ativa=null,cfg={...CFG0};
 let sel=false,selIds=new Set(),selArm=false,visIds=[],vmode='',vitem=null,vdelArm=false;
 let ratCost={},ratInfo={},warnKey='',snackT=0,snackDocs=[];
 let mode='loading',tab='resumo',per='sem',hf='todos',editing=null,delArm=false,DB=null,BASE='';
@@ -691,11 +794,14 @@ const PLABEL={hoje:'hoje',sem:'últimos 7 dias',mes:new Date().toLocaleDateStrin
 
 /* ---------- dados ---------- */
 function derive(){
-  items=[];fixos=[];ativa=null;cfg={...CFG0};
+  items=[];fixos=[];folgas=[];vencs=[];notas=[];ativa=null;cfg={...CFG0};
   for(const d of docs){
     if(d.id==='config'){cfg={...CFG0,...d};continue}
     if(d.kind==='fixo'){if(d.valor>0)fixos.push(d);continue}
     if(d.kind==='viagem-ativa'){ativa=d;continue}
+    if(d.kind==='folga'){if(d.data)folgas.push(d);continue}
+    if(d.kind==='venc'){if(d.data&&d.nome)vencs.push(d);continue}
+    if(d.kind==='nota'){if(d.data)notas.push(d);continue}
     if(d.tipo&&d.data&&(d.valor>0||d.tipo==='viagem'))items.push(d);
   }
   /* despesas da moto rateadas: cada uma é diluída nos km rodados a partir da data dela */
@@ -774,7 +880,7 @@ function sum(list,nd){
     for(const x of ratCost[it.id]||[])r.m+=x[1];
     if((it.tipo==='ganho'||it.tipo==='viagem')&&it.valor>0){const hm=horasMs(it);if(hm>0){r.ms+=hm;r.gh+=it.valor}}
     if(it.tipo==='ganho'){r.g+=it.valor;r.n+=it.corridas||1;r.km+=it.km||0}
-    else if(it.tipo==='viagem'){r.g+=it.valor||0;r.km+=it.km||0}
+    else if(it.tipo==='viagem'){r.g+=it.valor||0;r.km+=it.km||0;r.n+=it.corridas||0}
     else if(it.tipo==='comb'){if(!estMode())r.c+=it.valor}
     else r.m+=it.ratKm>0?0:it.valor;
   }
@@ -1072,6 +1178,7 @@ function renderHist(){
   visIds=list.map(i=>i.id);
   selIds=new Set([...selIds].filter(id=>visIds.includes(id)));
   renderHbar();
+  $('hhint').hidden=sel||!list.length;
   if(!list.length){$('lista').innerHTML='<p class="dica" style="margin-top:14px">Nenhum lançamento neste filtro. Mude o período no Resumo ou toque em + para lançar.</p>';return}
   const por=new Map();
   for(const it of list){if(!por.has(it.data))por.set(it.data,[]);por.get(it.data).push(it)}
@@ -1112,6 +1219,8 @@ function renderAjustesInfo(){
 function fillAjustes(){
   $('a-preco').value=fmtIn(cfg.preco);$('a-consumo').value=fmtIn(cfg.consumo);
   $('a-meta').value=fmtIn(cfg.meta);$('a-metabase').value=cfg.metaBase||'ganho';
+  $('a-metasem').value=fmtIn(cfg.metaSem);$('a-metames').value=fmtIn(cfg.metaMes);
+  try{$('a-tema').value=localStorage.getItem('kmoto-tema')||'auto'}catch(e){}
   $('a-limite').value=fmtIn(cfg.limite);$('a-oleo').value=cfg.oleoKm||'';
   $('a-fixos').checked=cfg.fixosNoLucro!==false;
   $('a-combmodo').value=cfg.combModo==='real'?'real':'est';
@@ -1119,8 +1228,10 @@ function fillAjustes(){
 }
 let okTimer=0;
 function saveCfg(){
-  const o={kind:'config',preco:parseMoney($('a-preco').value),consumo:parseMoney($('a-consumo').value),meta:parseMoney($('a-meta').value),
-    metaBase:$('a-metabase').value,limite:parseMoney($('a-limite').value),oleoKm:Math.max(0,Math.round(parseKm($('a-oleo').value))||0),fixosNoLucro:$('a-fixos').checked,combModo:$('a-combmodo').value,tourVisto:!!cfg.tourVisto,kmPainel:cfg.kmPainel||0,kmPainelData:cfg.kmPainelData||''};
+  const {id:_i,...base}=cfg;
+  const o={...base,kind:'config',preco:parseMoney($('a-preco').value),consumo:parseMoney($('a-consumo').value),meta:parseMoney($('a-meta').value),
+    metaSem:parseMoney($('a-metasem').value),metaMes:parseMoney($('a-metames').value),
+    metaBase:$('a-metabase').value,limite:parseMoney($('a-limite').value),oleoKm:Math.max(0,Math.round(parseKm($('a-oleo').value))||0),fixosNoLucro:$('a-fixos').checked,combModo:$('a-combmodo').value};
   put('config',o);
   $('a-ok').textContent='Salvo.';clearTimeout(okTimer);okTimer=setTimeout(()=>{$('a-ok').textContent=''},1800);
 }
@@ -1388,7 +1499,7 @@ function renderAviso(){
   if(ativa){
     if(ativa.pausadoTs){
       const p=Date.now()-ativa.pausadoTs;
-      if(p>4*H1){key='p'+Math.floor(p/(4*H1));msg=`Viagem pausada há ${dur(p)}. Vai continuar ou já terminou?`}
+      if(p>90*6e4){key='p'+Math.floor(p/(90*6e4));msg=`Pausa longa: a viagem está pausada há ${dur(p)}. Vai continuar ou já terminou?`}
     }else{
       const w=trabAtivo(ativa);
       if(w>10*H1){key='w'+Math.floor(w/H1);msg=`Viagem rodando há ${dur(w)}. Esqueceu de finalizar? Se já parou, toque em stop e corrija as horas.`}
@@ -1514,7 +1625,7 @@ function openViagem(mode,it){
     $('v-kl').textContent='Km do painel ao sair';
     const odo=ultimoOdo();
     $('v-km').value=odo!=null?fmtIn(odo):'';$('v-lugar').value='';$('v-ganho').value='';
-    show('v-km-w',true);show('v-lugar-w',true);show('v-ganho-w',false);show('v-horas-w',false);
+    show('v-km-w',true);show('v-lugar-w',true);show('v-ganho-w',false);show('v-horas-w',false);show('v-corridas-w',false);
     $('v-ok').textContent='Iniciar viagem';
   }else if(mode==='fim'){
     if(!ativa)return;
@@ -1522,7 +1633,7 @@ function openViagem(mode,it){
     $('v-info').textContent=`Você saiu com ${KM.format(ativa.kmIni)} km em ${dmy(ativa.inicioTs)} às ${hhmm(ativa.inicioTs)}.`;
     $('v-kl').textContent='Km do painel ao chegar';
     $('v-km').value='';$('v-lugar').value=ativa.lugar||'';$('v-ganho').value='';
-    show('v-km-w',true);show('v-lugar-w',true);show('v-ganho-w',true);show('v-horas-w',true);
+    show('v-km-w',true);show('v-lugar-w',true);show('v-ganho-w',true);show('v-horas-w',true);show('v-corridas-w',true);$('v-corridas').value='';
     $('v-horas').value=fmtHoras(trabAtivo(ativa));
     $('v-horas-h').textContent='Já com as pausas descontadas. Se esqueceu de finalizar na hora, corrija aqui (ex.: 3:20).';
     $('v-ok').textContent='Salvar viagem';
@@ -1531,11 +1642,11 @@ function openViagem(mode,it){
   }else{
     $('v-t').textContent='Viagem';
     $('v-info').textContent=`${parseDate(it.data).toLocaleDateString('pt-BR')}${it.lugar?' · '+it.lugar:''} · painel ${KM.format(it.kmIni)} → ${KM.format(it.kmFim)}`;
-    show('v-km-w',false);show('v-lugar-w',false);show('v-ganho-w',false);show('v-horas-w',true);
+    show('v-km-w',false);show('v-lugar-w',false);show('v-ganho-w',false);show('v-horas-w',true);show('v-corridas-w',true);$('v-corridas').value=it.corridas>0?it.corridas:'';
     $('v-horas').value=fmtHoras(horasMs(it));
-    $('v-horas-h').textContent='Pode corrigir as horas desta viagem (ex.: 3:20) e tocar em Salvar horas.';
+    $('v-horas-h').textContent='Pode corrigir as horas (ex.: 3:20) e o número de corridas, e tocar em Salvar alterações.';
     $('v-prev').innerHTML=prevHtml(it.km||0,it.valor||0,horasMs(it));
-    $('v-ok').hidden=false;$('v-ok').textContent='Salvar horas';
+    $('v-ok').hidden=false;$('v-ok').textContent='Salvar alterações';
     $('v-ok').hidden=true;$('v-ok').hidden=false;$('v-del').hidden=false;$('v-del').textContent='Excluir viagem';
   }
   $('bg2').classList.add('on');
@@ -1558,7 +1669,8 @@ async function salvarViagem(e){
     const hh=parseHoras($('v-horas').value);
     if(Number.isNaN(hh)||hh>24*H1)return void($('v-err').textContent='Horas: use um formato como 3:20 ou 3,5 (até 24 h).');
     const c=calcViagem(Math.round((km-ini)*100)/100);
-    const obj={trabMs:hh,fimTs:Date.now(),pausaMs:ativa.pausaMs||0,tipo:'viagem',valor:parseMoney($('v-ganho').value),data:iso(new Date()),km:c.km,kmIni:ini,kmFim:km,litros:c.litros,custo:c.custo,lugar:$('v-lugar').value.trim(),obs:'',createdAt:Date.now(),inicioTs:ativa.inicioTs};
+    const cor=Math.max(0,parseInt($('v-corridas').value,10)||0);
+    const obj={trabMs:hh,fimTs:Date.now(),pausaMs:ativa.pausaMs||0,...(cor>0?{corridas:cor}:{}),tipo:'viagem',valor:parseMoney($('v-ganho').value),data:iso(new Date()),km:c.km,kmIni:ini,kmFim:km,litros:c.litros,custo:c.custo,lugar:$('v-lugar').value.trim(),obs:'',createdAt:Date.now(),inicioTs:ativa.inicioTs};
     closeViagem();
     await put('v-'+newId(),obj);
     await remove('viagem-ativa',false);
@@ -1566,7 +1678,9 @@ async function salvarViagem(e){
     const hh=parseHoras($('v-horas').value);
     if(Number.isNaN(hh)||hh>24*H1)return void($('v-err').textContent='Horas: use um formato como 3:20 ou 3,5 (até 24 h).');
     const {id,...o}=vitem;closeViagem();
-    await put(id,{...o,trabMs:hh});
+    const cor2=Math.max(0,parseInt($('v-corridas').value,10)||0);
+    const o2={...o,trabMs:hh};if(cor2>0)o2.corridas=cor2;else delete o2.corridas;
+    await put(id,o2);
   }
 }
 $('vform').addEventListener('submit',salvarViagem);
@@ -1698,6 +1812,469 @@ $('rs-file').addEventListener('change',e=>{
   fr.readAsText(f);
 });
 
+/* ======================= KMoto v3 ======================= */
+const addDias=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dia0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const segunda=d=>{const x=dia0(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const diasNoMes=(y,m)=>new Date(y,m+1,0).getDate();
+const ehFolga=k=>folgas.some(f=>f.data===k);
+const itensEntre=(a,b)=>items.filter(i=>i.data>=a&&i.data<=b);
+const ehGanho=i=>(i.tipo==='ganho'||i.tipo==='viagem')&&i.valor>0;
+const dPct=(a,b)=>b?Math.round((a-b)/Math.abs(b)*100):null;
+const fmtPct=p=>p==null?'—':(p>0?'+':p<0?'−':'')+Math.abs(p)+'%';
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+':'+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const mesNome=mk=>{const [y,m]=mk.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
+function grupos(){const m=new Map();for(const it of items){let l=m.get(it.data);if(!l){l=[];m.set(it.data,l)}l.push(it)}return m}
+function toast3(t){const e=$('toast3');e.textContent=t;e.hidden=false;clearTimeout(toast3.t);toast3.t=setTimeout(()=>{e.hidden=true},3200)}
+
+/* ---------- tema ---------- */
+function aplicarTema(){
+  let v='auto';try{v=localStorage.getItem('kmoto-tema')||'auto'}catch(e){}
+  const h=document.documentElement;
+  if(v==='claro')h.setAttribute('data-theme','light');else if(v==='escuro')h.setAttribute('data-theme','dark');else h.removeAttribute('data-theme');
+  const dark=v==='escuro'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dark?'#090E14':'#F0F4EC');
+}
+aplicarTema();
+
+/* ---------- previsão do mês e quanto preciso por dia ---------- */
+function previsaoMes(){
+  const t=new Date(),tk=iso(t),mk=tk.slice(0,7),dm=t.getDate(),DM=diasNoMes(t.getFullYear(),t.getMonth());
+  const lMes=items.filter(i=>i.data.slice(0,7)===mk);
+  const W=new Set(lMes.filter(ehGanho).map(i=>i.data)).size;
+  if(W<3)return {falta:3-W};
+  const fM=folgas.filter(f=>f.data.slice(0,7)===mk);
+  const fPass=fM.filter(f=>f.data<=tk).length,fFut=fM.filter(f=>f.data>tk).length;
+  const E=Math.max(W,dm-fPass),R=Math.max(0,DM-dm-fFut),p=Math.min(1,W/E);
+  const r=sum(lMes,0),varTot=r.g-r.c-r.m;
+  const g=r.g+R*p*(r.g/W),vf=varTot+R*p*(varTot/W);
+  const l=vf-(cfg.fixosNoLucro!==false?fixoDia()*DM:0);
+  return {g,l,W,R};
+}
+function renderMetas(){
+  const el=$('metascard'),t=new Date(),tk=iso(t),mk=tk.slice(0,7),dm=t.getDate(),DM=diasNoMes(t.getFullYear(),t.getMonth());
+  const seg=segunda(t),ndSem=Math.round((dia0(t)-seg)/864e5)+1;
+  const rSem=sum(itensEntre(iso(seg),tk),ndSem),rMes=sum(items.filter(i=>i.data.slice(0,7)===mk),dm);
+  const mb=cfg.metaBase==='lucro'?'o lucro':'os ganhos';
+  const barra=(rot,v,meta)=>{const p=Math.max(0,Math.min(100,v/meta*100)),ok=v>=meta;return `<div class="mrow"><div class="l"><span>${rot}</span><span><b>${sgn(v)}</b> de ${money(meta)}</span></div><div class="prog${ok?' ok':''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i></div></div>`};
+  let h='<h3>Metas e previsão</h3>';
+  if(cfg.metaSem>0)h+=barra('Esta semana',metaBase(rSem),cfg.metaSem);
+  if(cfg.metaMes>0)h+=barra('Este mês',metaBase(rMes),cfg.metaMes);
+  if(!(cfg.metaSem>0)&&!(cfg.metaMes>0))h+='<p class="dica" style="margin-top:6px">Defina uma meta da semana e do mês em Ajustes para acompanhar o progresso e saber quanto precisa ganhar por dia.</p><button class="btn small" type="button" data-tab="ajustes">Definir metas</button>';
+  else h+=`<p class="dica" style="margin:2px 0 0">As metas valem para ${mb}.</p>`;
+  if(cfg.metaMes>0){
+    const falta=cfg.metaMes-metaBase(rMes);
+    if(falta<=0)h+='<p class="dica" style="margin-top:10px"><b class="pos">Meta do mês batida.</b></p>';
+    else{
+      const fFut=folgas.filter(f=>f.data>=tk&&f.data.slice(0,7)===mk).length;
+      const restam=DM-dm+1-fFut;
+      if(restam>0)h+=`<div class="minis" style="margin-top:10px">${mini('Preciso por dia',money(falta/restam))}${mini('Dias que faltam',String(restam))}</div><p class="dica" style="margin-top:6px">Faltam ${money(falta)} para a meta do mês, contando hoje e sem as folgas marcadas.</p>`;
+      else h+=`<p class="dica" style="margin-top:10px">Acabaram os dias do mês. Faltaram ${money(falta)} para a meta.</p>`;
+    }
+  }
+  const pv=previsaoMes();
+  if(pv.falta)h+=`<p class="dica" style="margin-top:10px">Previsão do mês: mais ${pv.falta} ${pv.falta===1?'dia':'dias'} de ganhos lançados para calcular.</p>`;
+  else h+=`<div class="minis" style="margin-top:10px">${mini('Previsão de ganhos',money(pv.g))}${mini('Previsão de lucro',sgn(pv.l),pv.l<0?'neg':'pos')}</div><p class="dica" style="margin-top:6px">Estimativa pelo seu ritmo: ${pv.W} dias trabalhados e ${pv.R} dias que faltam, sem as folgas.</p>`;
+  el.innerHTML=h;
+}
+
+/* ---------- comparar semanas ---------- */
+function renderSemanas(){
+  const t=new Date(),tk=iso(t),seg=segunda(t),nd=Math.round((dia0(t)-seg)/864e5)+1;
+  const ps=addDias(seg,-7),pe=addDias(ps,nd-1);
+  const a=sum(itensEntre(iso(seg),tk),nd),b=sum(itensEntre(iso(ps),iso(pe)),nd);
+  let h='<h3>Esta semana x a passada</h3>';
+  if(!(b.g>0)){$('semcard').innerHTML=h+'<p class="dica" style="margin-top:6px">Ainda não há dados da semana passada para comparar.</p>';return}
+  const linha=(rot,x,y,fmt,inv)=>{const d=dPct(x,y),bom=d==null||d===0?'':((d>0)!==!!inv?'pos':'neg');return `<div class="cmp"><span class="cl">${rot}</span><span class="cv">${fmt(x)}</span><span class="cv m">${fmt(y)}</span><span class="cd ${bom}">${fmtPct(d)}</span></div>`};
+  h+=`<div class="cmp hd"><span></span><span class="cv">Esta</span><span class="cv m">Passada</span><span class="cd"></span></div>`+
+    linha('Ganhos',a.g,b.g,money)+linha('Lucro',a.liq,b.liq,sgn)+linha('Km',a.km,b.km,v=>KM.format(v))+
+    (a.ms>0&&b.ms>0?linha('Horas',a.ms,b.ms,dur):'')+
+    `<p class="dica" style="margin-top:8px">Compara os mesmos ${nd} ${nd===1?'dia':'dias'} de cada semana (segunda até hoje).</p>`;
+  $('semcard').innerHTML=h;
+}
+
+/* ---------- conquistas ---------- */
+function renderConquistas(){
+  const el=$('conqcard');let h='<h3>Conquistas</h3>';
+  if(!(cfg.meta>0)){el.innerHTML=h+'<p class="dica" style="margin-top:6px">Defina a meta diária em Ajustes para ver sua sequência e suas conquistas.</p>';return}
+  const g=grupos(),tk=iso(new Date()),keys=[...g.keys()].sort();
+  const hit=k=>{const l=g.get(k);if(!l)return false;const r=sum(l,1);return r.g>0&&metaBase(r)>=cfg.meta};
+  let cur=0,best=0,total=0,mes=0;
+  if(keys.length){
+    for(let d=parseDate(keys[0]);iso(d)<=tk;d=addDias(d,1)){
+      const k=iso(d);
+      if(hit(k)){cur++;best=Math.max(best,cur);total++;if(k.slice(0,7)===tk.slice(0,7))mes++}
+      else if(ehFolga(k)||k===tk)continue;
+      else cur=0;
+    }
+  }
+  const B=[['Primeira meta',total>=1,'🏁'],['3 dias seguidos',best>=3,'🔥'],['7 dias seguidos',best>=7,'⭐'],['14 dias seguidos',best>=14,'🏆'],['10 metas no mês',mes>=10,'🎯'],['20 metas no mês',mes>=20,'👑']];
+  h+=`<div class="minis" style="margin-top:8px">${mini('Sequência atual',cur+(cur===1?' dia':' dias'),cur>0?'pos':'')}${mini('Melhor sequência',best+(best===1?' dia':' dias'))}${mini('Metas no mês',String(mes))}${mini('Metas no total',String(total))}</div>`+
+    `<div class="badges">${B.map(b=>`<span class="bdg${b[1]?' on':''}"><i aria-hidden="true">${b[2]}</i>${b[0]}</span>`).join('')}</div>`+
+    '<p class="dica" style="margin-top:8px">Dia sem trabalhar? Marque como folga para não quebrar a sequência.</p>';
+  el.innerHTML=h;
+}
+
+/* ---------- avisos: vencimentos e gasto alto ---------- */
+const avV3=new Set();
+function vencDias(v){
+  let d=parseDate(v.data);const hj=dia0(new Date());
+  if(v.anual)while(d<hj)d.setFullYear(d.getFullYear()+1);
+  return {dias:Math.round((d-hj)/864e5),dt:d};
+}
+function renderAvisosV3(){
+  const el=$('avisosv3'),out=[];
+  for(const v of vencs){
+    const {dias,dt}=vencDias(v),key='v'+v.id+dt.getFullYear();
+    if(dias>15||avV3.has(key))continue;
+    const q=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    out.push([key,dias<0?`${v.nome} venceu há ${-dias} ${-dias===1?'dia':'dias'} (${q}).`:dias===0?`${v.nome} vence hoje.`:`${v.nome} vence em ${dias} ${dias===1?'dia':'dias'} (${q}).`]);
+  }
+  const g=grupos(),tk=iso(new Date());
+  const hoje=g.get(tk);
+  if(hoje){
+    const rh=sum(hoje,1);
+    const ant=[...g.keys()].filter(k=>k<tk&&k>=iso(addDias(new Date(),-30)));
+    if(ant.length>=3){
+      const media=ant.reduce((s,k)=>s+sum(g.get(k),1).s,0)/ant.length,key='g'+tk;
+      if(rh.s>=20&&rh.s>media*1.5&&!avV3.has(key))out.push([key,`O gasto de hoje (${money(rh.s)}) está acima do seu normal (${money(media)} por dia).`]);
+    }
+  }
+  el.innerHTML=out.map(([k,m])=>`<div class="avisov a3" role="status"><span>${esc(m)}</span><button type="button" data-av3="${esc(k)}" aria-label="Dispensar aviso">OK</button></div>`).join('');
+}
+
+/* ---------- atalhos do Resumo ---------- */
+function renderAcoes(){
+  const tk=iso(new Date()),fo=ehFolga(tk);
+  $('acoes').innerHTML=
+    `<button class="btn" type="button" data-rel>Relatórios</button>`+
+    `<button class="btn ghost" type="button" data-corrido>Modo dia corrido</button>`+
+    `<button class="btn ghost" type="button" data-sharedia>Compartilhar o dia</button>`+
+    `<button class="btn ghost" type="button" data-nota>Anotar o dia</button>`+
+    `<button class="btn ghost" type="button" data-folgahoje>${fo?'Hoje não é folga':'Hoje é folga'}</button>`;
+}
+function v3Resumo(){
+  const vazio=mode!=='loading'&&items.length===0;
+  for(const id of ['semcard','conqcard'])$(id).hidden=vazio;
+  renderAcoes();renderMetas();renderAvisosV3();
+  if(!vazio){renderSemanas();renderConquistas()}
+}
+
+/* ---------- Ajustes: folgas e vencimentos ---------- */
+function renderExtras(){
+  $('folgas-lista').innerHTML=[...folgas].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,30).map(f=>`<div class="fx"><div><div class="n">${esc(parseDate(f.data).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}))}</div></div><div class="r"><button class="xdel" type="button" data-delfolga="${esc(f.id)}" aria-label="Remover folga">×</button></div></div>`).join('')||'<p class="dica">Nenhuma folga marcada.</p>';
+  $('venc-lista').innerHTML=[...vencs].sort((a,b)=>vencDias(a).dias-vencDias(b).dias).map(v=>{const {dias,dt}=vencDias(v);return `<div class="fx"><div><div class="n">${esc(v.nome)}</div><div class="s">${dt.toLocaleDateString('pt-BR')}${v.anual?' · todo ano':''} · ${dias<0?`venceu há ${-dias} d`:dias===0?'hoje':`em ${dias} d`}</div></div><div class="r"><button class="xdel" type="button" data-delvenc="${esc(v.id)}" aria-label="Remover vencimento">×</button></div></div>`}).join('')||'<p class="dica">Nenhum vencimento cadastrado.</p>';
+}
+$('btn-folga').onclick=()=>{
+  const d=$('f-fdata').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return void($('fo-err').textContent='Escolha uma data.');
+  $('fo-err').textContent='';
+  if(!ehFolga(d))put('folga-'+d,{kind:'folga',data:d,createdAt:Date.now()});
+  $('f-fdata').value='';
+};
+$('btn-venc').onclick=()=>{
+  const nome=$('f-vnome').value.trim(),d=$('f-vdata').value;
+  if(!nome)return void($('ve-err').textContent='Dê um nome, como IPVA ou Seguro.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return void($('ve-err').textContent='Escolha a data do vencimento.');
+  $('ve-err').textContent='';
+  put('venc-'+newId(),{kind:'venc',nome,data:d,anual:$('f-vanual').checked,createdAt:Date.now()});
+  $('f-vnome').value='';$('f-vdata').value='';
+};
+$('a-tema').addEventListener('change',()=>{try{localStorage.setItem('kmoto-tema',$('a-tema').value)}catch(e){}aplicarTema()});
+for(const id of ['a-metasem','a-metames'])$(id).addEventListener('change',saveCfg);
+
+/* ---------- anotação do dia ---------- */
+const TAGS=['Chuva','Trânsito','Evento','Feriado','Movimento fraco'];
+let notaTags=new Set();
+function openNota(){
+  const tk=iso(new Date()),n=notas.find(x=>x.data===tk);
+  notaTags=new Set(n?n.tags||[]:[]);
+  $('n-texto').value=n?n.texto||'':'';
+  $('n-del').hidden=!n;
+  $('n-tags').innerHTML=TAGS.map(t=>`<button type="button" class="chip tg" data-tag="${esc(t)}" aria-pressed="${notaTags.has(t)}">${esc(t)}</button>`).join('');
+  $('bg3').classList.add('on');
+}
+const closeNota=()=>$('bg3').classList.remove('on');
+$('n-fechar').onclick=closeNota;
+$('bg3').addEventListener('click',e=>{if(e.target===$('bg3'))closeNota()});
+$('n-ok').onclick=()=>{
+  const tk=iso(new Date()),texto=$('n-texto').value.trim(),tags=[...notaTags];
+  closeNota();
+  if(!texto&&!tags.length){const n=notas.find(x=>x.data===tk);if(n)remove(n.id,false);return}
+  put('nota-'+tk,{kind:'nota',data:tk,tags,texto,createdAt:Date.now()});
+};
+$('n-del').onclick=()=>{const n=notas.find(x=>x.data===iso(new Date()));closeNota();if(n)remove(n.id,false)};
+
+/* ---------- cartões para compartilhar (imagem) ---------- */
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function desenharCartao({titulo,sub,rotulo,valor,neg,stats,nota}){
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px "Bricolage Grotesque","Plus Jakarta Sans","Segoe UI",system-ui,sans-serif`;
+  c.fillStyle='#090E14';c.fillRect(0,0,1080,1350);
+  c.fillStyle='#B8F43C';rrect(c,60,60,960,540,48);c.fill();
+  c.fillStyle='#0B1118';c.textBaseline='alphabetic';
+  c.font=F(800,46);c.fillText('KMoto',110,140);
+  c.font=F(600,34);c.globalAlpha=.75;c.fillText(titulo,110,200);c.fillText(sub,110,246);c.globalAlpha=1;
+  c.font=F(600,34);c.fillText(rotulo.toUpperCase(),110,350);
+  let fs=150;c.font=F(800,fs);while(c.measureText(valor).width>840&&fs>70){fs-=6;c.font=F(800,fs)}
+  c.fillText(valor,110,350+fs+10);
+  c.fillRect(110,540,860,6);
+  const W=464,H=190;
+  stats.slice(0,6).forEach((s,i)=>{
+    const x=60+(i%2)*(W+32),y=640+Math.floor(i/2)*(H+28);
+    c.fillStyle='#121A24';rrect(c,x,y,W,H,32);c.fill();
+    c.fillStyle='#8D9BAC';c.font=F(600,28);c.fillText(s[0].toUpperCase(),x+32,y+62);
+    c.fillStyle='#F2F6FA';let f2=64;c.font=F(800,f2);while(c.measureText(s[1]).width>W-64&&f2>30){f2-=4;c.font=F(800,f2)}
+    c.fillText(s[1],x+32,y+142);
+  });
+  c.fillStyle='#8D9BAC';c.font=F(500,30);
+  if(nota)c.fillText(nota,60,1290);
+  c.textAlign='right';c.fillStyle='#B8F43C';c.font=F(800,34);c.fillText('KMoto',1020,1290);
+  return cv;
+}
+async function compartilharCard(cv,nome,texto){
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  if(!blob)return toast3('Não consegui criar a imagem.');
+  try{
+    const file=new File([blob],nome,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:texto});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast3('Imagem salva no celular, na pasta Downloads.');
+}
+function resumoDia(){
+  const tk=iso(new Date()),l=items.filter(i=>i.data===tk),r=sum(l,1);
+  const bateu=cfg.meta>0&&r.g>0&&metaBase(r)>=cfg.meta;
+  const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const stats=[['Ganhos',money(r.g)],['Gastos',money(r.s)],['Km rodados',KM.format(r.km)],['Horas',r.ms>0?dur(r.ms):'—'],['Ganho por hora',ghTxt(r)],['Ganho por km',r.km?money(r.g/r.km):'—']];
+  const texto=`KMoto, ${dt}: lucro ${sgn(r.liq)}, ganhos ${money(r.g)}, ${KM.format(r.km)} km${r.ms>0?`, ${dur(r.ms)} trabalhadas`:''}.`;
+  return {cv:desenharCartao({titulo:'Resumo do dia',sub:dt,rotulo:'Lucro líquido',valor:sgn(r.liq),neg:r.liq<0,stats,nota:bateu?'Meta do dia batida!':''}),texto};
+}
+
+/* ---------- modo dia corrido ---------- */
+let wl=null;
+async function pedeTela(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function soltaTela(){try{wl&&wl.release()}catch(e){}wl=null}
+function renderCorrido(){
+  if($('corrido').hidden)return;
+  const tk=iso(new Date()),rh=sum(items.filter(i=>i.data===tk),1);
+  const run=!!ativa&&!ativa.pausadoTs,pau=!!ativa&&!!ativa.pausadoTs;
+  $('co-st').textContent=!ativa?'Pronto para sair':run?'Trabalhando':'Em pausa';
+  $('co-t').textContent=ativa?hms(trabAtivo(ativa)):'0:00:00';
+  $('co-g').textContent=money(rh.g);$('co-km').textContent=KM.format(rh.km);$('co-h').textContent=ghTxt(rh);
+  $('co-play').innerHTML=run?PAUSE:PLAY;$('co-play').setAttribute('aria-label',run?'Pausar':ativa?'Continuar':'Iniciar viagem');
+  $('co-play').classList.toggle('on',run);
+  $('co-stop').hidden=!ativa;
+  $('co-lbl').textContent=run?'Toque para pausar':pau?'Toque para continuar':'Toque para iniciar';
+}
+function abrirOv(id){
+  $(id).hidden=false;document.body.classList.add('ovopen');
+  try{history.pushState({ov:id},'')}catch(e){}
+}
+function fecharOv(id,viaBack){
+  if($(id).hidden)return;
+  $(id).hidden=true;
+  if(!document.querySelector('.ov:not([hidden])'))document.body.classList.remove('ovopen');
+  if(id==='corrido')soltaTela();
+  if(!viaBack){try{if(history.state&&history.state.ov===id)history.back()}catch(e){}}
+}
+addEventListener('popstate',()=>{for(const id of ['rel','corrido'])fecharOv(id,true)});
+setInterval(()=>{if(!$('corrido').hidden)renderCorrido()},1000);
+document.addEventListener('visibilitychange',()=>{if(!$('corrido').hidden&&document.visibilityState==='visible')pedeTela()});
+
+/* ---------- Relatórios ---------- */
+let relMes=iso(new Date()).slice(0,7),relAno=new Date().getFullYear();
+const PERIODOS=[['Madrugada','0h às 6h'],['Manhã','6h às 11h'],['Almoço','11h às 14h'],['Tarde','14h às 18h'],['Noite','18h às 24h']];
+const perDe=h=>h<6?0:h<11?1:h<14?2:h<18?3:4;
+function horarios(){
+  const acc=PERIODOS.map(()=>({g:0,ms:0})),dias=new Set();
+  for(const it of items){
+    if(it.tipo!=='viagem'||!(it.valor>0)||!it.inicioTs)continue;
+    const hm=horasMs(it);if(!(hm>0))continue;
+    const fim=it.fimTs||it.createdAt,wall=fim-it.inicioTs;
+    if(!(wall>6e4)||wall>24*H1)continue;
+    const passo=Math.max(6e4,Math.ceil(wall/288)),c=[0,0,0,0,0];let n=0;
+    for(let t=it.inicioTs;t<fim;t+=passo){c[perDe(new Date(t).getHours())]++;n++}
+    if(!n)continue;
+    for(let i=0;i<5;i++){acc[i].g+=it.valor*c[i]/n;acc[i].ms+=hm*c[i]/n}
+    dias.add(it.data);
+  }
+  return {acc,dias:dias.size};
+}
+function ritmo(list){
+  let n=0,gv=0,nh=0,ms=0;
+  for(const it of list){
+    if(!ehGanho(it))continue;
+    const c=it.tipo==='viagem'?(it.corridas>0?it.corridas:0):(it.corridas>1?it.corridas:0);
+    if(!(c>0))continue;
+    n+=c;gv+=it.valor;const hm=horasMs(it);if(hm>0){nh+=c;ms+=hm}
+  }
+  return {n,media:n?gv/n:0,cph:ms>=6*6e4?nh/(ms/H1):0,temH:ms>=6*6e4};
+}
+function insightChuva(){
+  const A=[],B=[],nd=new Map(notas.map(n=>[n.data,n]));
+  for(const [k,l] of grupos()){const r=sum(l,1);if(!(r.g>0))continue;const n=nd.get(k);((n&&(n.tags||[]).includes('Chuva'))?A:B).push(r.g)}
+  if(A.length<2||B.length<2)return null;
+  const av=a=>a.reduce((s,x)=>s+x,0)/a.length;
+  return {a:av(A),na:A.length,b:av(B),nb:B.length};
+}
+function dadosMes(mk){
+  const [y,m]=mk.split('-').map(Number),DM=diasNoMes(y,m-1),tk=iso(new Date());
+  const atual=tk.slice(0,7)===mk,nd=atual?new Date().getDate():DM;
+  const l=items.filter(i=>i.data.slice(0,7)===mk),r=sum(l,nd);
+  const g=grupos(),dias=[...new Set(l.filter(ehGanho).map(i=>i.data))];
+  let melhor=null;
+  for(const k of dias){const rr=sum(g.get(k),1);if(!melhor||rr.liq>melhor.r.liq)melhor={k,r:rr}}
+  return {l,r,nd,dias:dias.length,melhor,rit:ritmo(l),ps:places(l).filter(p=>!p.vazio).sort((a,b)=>(b.g-b.s)-(a.g-a.s)).slice(0,5)};
+}
+function relMesHtml(){
+  const d=dadosMes(relMes),r=d.r,tk=iso(new Date()).slice(0,7);
+  let h=`<section class="card"><div class="relnav"><button class="chip" type="button" data-relmes="-1" aria-label="Mês anterior">‹</button><b>${esc(mesNome(relMes).replace(/^./,c=>c.toUpperCase()))}</b><button class="chip" type="button" data-relmes="1" aria-label="Próximo mês"${relMes>=tk?' disabled':''}>›</button></div>`;
+  if(!d.l.length)return h+'<p class="dica" style="margin-top:10px">Nenhum lançamento neste mês.</p></section>';
+  h+=`<div class="minis" style="margin-top:12px">${mini('Ganhos',money(r.g),'pos')}${mini('Gastos',money(r.s),'neg')}${mini('Lucro',sgn(r.liq),r.liq<0?'neg':'pos')}${mini('Dias trabalhados',String(d.dias))}${mini('Média por dia',d.dias?money(r.g/d.dias):'—')}${mini('Km rodados',KM.format(r.km))}${mini('Horas',r.ms>0?dur(r.ms):'—')}${mini('Ganho por hora',ghTxt(r))}${mini('Ganho por km',r.km?money(r.g/r.km):'—')}`;
+  if(d.rit.n>0)h+=mini('Média por corrida',money(d.rit.media))+(d.rit.temH?mini('Corridas por hora',NUM.format(d.rit.cph)):'');
+  h+='</div>';
+  if(d.melhor){
+    const n=notas.find(x=>x.data===d.melhor.k),mr=d.melhor.r;
+    h+=`<div class="best"><b>Dia mais lucrativo</b><span>${esc(parseDate(d.melhor.k).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}))}: lucro de <b>${sgn(mr.liq)}</b> com ganhos de ${money(mr.g)}${mr.ms>0?`, ${dur(mr.ms)} trabalhadas`:''}.${n&&(n.tags||[]).length?` Anotação: ${esc(n.tags.join(', '))}.`:''}</span></div>`;
+  }
+  if(d.ps.length)h+='<h3 style="margin-top:14px">Por app ou loja</h3>'+d.ps.map(p=>`<div class="fx"><div><div class="n">${esc(p.nome)}</div><div class="s">${p.ms>=36e4?money(p.gh/(p.ms/H1))+' por hora':p.km>0?money(p.g/p.km)+' por km':''}</div></div><div class="r ${p.g-p.s<0?'neg':'pos'}">${sgn(p.g-p.s)}</div></div>`).join('');
+  h+=`<div class="btnrow"><button class="btn small" type="button" data-relshare>Compartilhar imagem</button><button class="btn small ghost" type="button" data-relcopy>Copiar texto</button></div></section>`;
+  return h;
+}
+function relOutrosHtml(){
+  let h='';
+  const hz=horarios();
+  h+='<section class="card"><h3>Melhores horários</h3>';
+  if(hz.dias<3)h+='<p class="dica" style="margin-top:6px">Mais alguns dias de uso para comparar. Use o play e o stop nas viagens: o app divide o ganho pelo tempo de cada período.</p>';
+  else{
+    const L=hz.acc.map((a,i)=>({i,a})).filter(x=>x.a.ms>=30*6e4).map(x=>({...x,v:x.a.g/(x.a.ms/H1)})).sort((a,b)=>b.v-a.v);
+    const mx=Math.max(1,L[0]?L[0].v:1);
+    h+='<div class="dow" style="margin-top:8px">'+L.map((x,k)=>`<div class="dwr${k===0?' top':''}"><div class="r1"><span class="nm">${PERIODOS[x.i][0]}${k===0?' · melhor':''}</span><span class="vl">${money(x.v)}/h</span></div><div class="bar2" aria-hidden="true"><i style="width:${Math.max(4,Math.round(x.v/mx*100))}%"></i></div><div class="sb">${PERIODOS[x.i][1]} · ${dur(x.a.ms)} trabalhadas</div></div>`).join('')+'</div>'+
+      '<p class="dica" style="margin-top:8px">Estimativa: o ganho de cada viagem é dividido igualmente pelo tempo dela. Períodos com menos de 30 min de dados ficam de fora.</p>';
+  }
+  h+='</section>';
+  /* gasolina por semana */
+  const seg0=segunda(new Date()),W=[];
+  for(let i=7;i>=0;i--){const s=addDias(seg0,-7*i),e=addDias(s,6),r=sum(itensEntre(iso(s),iso(e)),0);W.push({s,c:r.c})}
+  const mx=Math.max(1,...W.map(w=>w.c));
+  h+='<section class="card"><h3>Gasolina por semana</h3>';
+  if(!W.some(w=>w.c>0))h+='<p class="dica" style="margin-top:6px">Ainda sem gasto de combustível para mostrar.</p>';
+  else h+='<div class="wk" role="img" aria-label="Gasto com gasolina nas últimas 8 semanas">'+W.map(w=>`<div class="wc"><div class="lv">${w.c>0?Math.round(w.c):''}</div><div class="wb"><i style="height:${Math.round(w.c/mx*100)}%"></i></div><div class="dl">${w.s.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</div></div>`).join('')+'</div><p class="dica" style="margin-top:8px">Cada coluna é uma semana (começa na segunda), em R$.</p>';
+  h+='</section>';
+  const ch=insightChuva();
+  h+='<section class="card"><h3>Chuva e anotações</h3>';
+  if(ch)h+=`<div class="minis" style="margin-top:8px">${mini('Dia de chuva',money(ch.a)+' por dia')}${mini('Sem chuva',money(ch.b)+' por dia')}</div><p class="dica" style="margin-top:6px">Média de ganhos por dia: ${ch.na} dias com chuva e ${ch.nb} sem. Use Anotar o dia para marcar.</p>`;
+  else h+='<p class="dica" style="margin-top:6px">Marque os dias de chuva com Anotar o dia. Com pelo menos 2 dias de chuva e 2 sem, o app compara quanto você rende.</p>';
+  h+='</section>';
+  /* ano */
+  const anos=[...new Set(items.map(i=>+i.data.slice(0,4)))];
+  const ya=String(relAno),l=items.filter(i=>i.data.slice(0,4)===ya),r=sum(l,l.length?Math.round((Math.min(dia0(new Date()),new Date(relAno,11,31))-new Date(relAno,0,1))/864e5)+1:0);
+  h+=`<section class="card"><div class="relnav"><button class="chip" type="button" data-relano="-1" aria-label="Ano anterior">‹</button><b>Resumo de ${ya}</b><button class="chip" type="button" data-relano="1" aria-label="Próximo ano"${relAno>=new Date().getFullYear()?' disabled':''}>›</button></div>`;
+  if(!l.length)h+='<p class="dica" style="margin-top:10px">Nenhum lançamento neste ano.</p>';
+  else{
+    const meses=Array.from({length:12},(_,m)=>{const k=ya+'-'+String(m+1).padStart(2,'0'),ll=l.filter(i=>i.data.slice(0,7)===k),rr=sum(ll,0);return {m,g:rr.g,l:rr.g-rr.c-rr.m}});
+    const mg=Math.max(1,...meses.map(x=>x.g)),bm=meses.reduce((a,b)=>b.g>a.g?b:a,meses[0]);
+    const cat=n=>l.filter(i=>i.tipo==='moto'&&i.categoria===n).reduce((s,i)=>s+i.valor,0);
+    const dTrab=new Set(l.filter(ehGanho).map(i=>i.data)).size,taxa=cat('Taxa de saque'),mult=cat('Multa');
+    h+=`<div class="minis" style="margin-top:12px">${mini('Ganhos',money(r.g),'pos')}${mini('Gastos',money(r.s),'neg')}${mini('Lucro',sgn(r.liq),r.liq<0?'neg':'pos')}${mini('Dias trabalhados',String(dTrab))}${mini('Km rodados',KM.format(r.km))}${mini('Horas',r.ms>0?dur(r.ms):'—')}${mini('Taxas de saque',money(taxa))}${mini('Multas',money(mult))}</div>`+
+      '<div class="ano" role="img" aria-label="Ganhos por mês">'+meses.map(x=>`<div class="wc"><div class="wb"><i style="height:${Math.round(x.g/mg*100)}%"></i></div><div class="dl">${['J','F','M','A','M','J','J','A','S','O','N','D'][x.m]}</div></div>`).join('')+'</div>'+
+      (bm.g>0?`<p class="dica" style="margin-top:8px">Melhor mês: <b>${esc(new Date(relAno,bm.m,1).toLocaleDateString('pt-BR',{month:'long'}))}</b>, com ${money(bm.g)} em ganhos.</p>`:'');
+  }
+  h+='</section>';
+  return h;
+}
+function renderRel(){$('rel-body').innerHTML=relMesHtml()+relOutrosHtml()}
+function textoMes(){
+  const d=dadosMes(relMes),r=d.r;
+  return `KMoto, ${mesNome(relMes)}: ganhos ${money(r.g)}, gastos ${money(r.s)}, lucro ${sgn(r.liq)}. ${d.dias} dias trabalhados, ${KM.format(r.km)} km${r.ms>0?`, ${dur(r.ms)} trabalhadas (${ghTxt(r)} por hora)`:''}.`;
+}
+
+/* ---------- eventos do v3 ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.rel!==undefined){renderRel();abrirOv('rel');$('rel').scrollTop=0;return}
+  if(d.relclose!==undefined)return fecharOv('rel');
+  if(d.relmes){const [y,m]=relMes.split('-').map(Number),n=new Date(y,m-1+Number(d.relmes),1);relMes=iso(n).slice(0,7);if(relMes>iso(new Date()).slice(0,7))relMes=iso(new Date()).slice(0,7);return renderRel()}
+  if(d.relano){relAno=Math.min(new Date().getFullYear(),relAno+Number(d.relano));return renderRel()}
+  if(d.relshare!==undefined){
+    const x=dadosMes(relMes),r=x.r;
+    const cv=desenharCartao({titulo:'Relatório do mês',sub:mesNome(relMes),rotulo:'Lucro líquido',valor:sgn(r.liq),neg:r.liq<0,stats:[['Ganhos',money(r.g)],['Gastos',money(r.s)],['Dias trabalhados',String(x.dias)],['Km rodados',KM.format(r.km)],['Horas',r.ms>0?dur(r.ms):'—'],['Ganho por hora',ghTxt(r)]],nota:''});
+    return compartilharCard(cv,'kmoto-'+relMes+'.png',textoMes());
+  }
+  if(d.relcopy!==undefined){return toast3(await copiarTxt(textoMes())?'Texto copiado.':'Não consegui copiar.')}
+  if(d.sharedia!==undefined){const x=resumoDia();return compartilharCard(x.cv,'kmoto-'+iso(new Date())+'.png',x.texto)}
+  if(d.nota!==undefined)return openNota();
+  if(d.tag){notaTags.has(d.tag)?notaTags.delete(d.tag):notaTags.add(d.tag);t.setAttribute('aria-pressed',notaTags.has(d.tag));return}
+  if(d.folgahoje!==undefined){const tk=iso(new Date());if(ehFolga(tk))remove('folga-'+tk,false);else put('folga-'+tk,{kind:'folga',data:tk,createdAt:Date.now()});return}
+  if(d.delfolga){return remove(d.delfolga,false)}
+  if(d.delvenc){return remove(d.delvenc,false)}
+  if(d.av3){avV3.add(d.av3);return renderAvisosV3()}
+  if(d.corrido!==undefined){abrirOv('corrido');renderCorrido();pedeTela();return}
+  if(d.corridoclose!==undefined)return fecharOv('corrido');
+  if(d.corplay!==undefined){haptic(12);if(!ativa)return openViagem('ini');return ativa.pausadoTs?retomarViagem():pausarViagem()}
+  if(d.corstop!==undefined)return pedirFim();
+});
+const _render=render;
+render=function(){_render();v3Resumo();renderExtras();renderCorrido()};
+
+/* ---------- ponto de equilíbrio e lembrete de backup ---------- */
+function equilibrio(){
+  const g=grupos(),tk=iso(new Date()),lim=iso(addDias(new Date(),-30));
+  const ks=[...g.keys()].filter(k=>k<tk&&k>=lim&&sum(g.get(k),1).g>0);
+  let v=0;
+  if(ks.length>=3)v=ks.reduce((s,k)=>{const r=sum(g.get(k),0);return s+r.c+r.m},0)/ks.length;
+  const rh=sum(items.filter(i=>i.data===tk),0);
+  v=Math.max(v,rh.c+rh.m);
+  const fx=cfg.fixosNoLucro!==false?fixoDia():0;
+  return {eq:v+fx,ganho:rh.g,v,fx,n:ks.length};
+}
+function htmlEquilibrio(){
+  const e=equilibrio();
+  if(!(e.eq>0))return '';
+  const falta=e.eq-e.ganho;
+  return `<div class="eqb"><b>Ponto de equilíbrio de hoje: ${money(e.eq)}</b><span>${falta>0?`Faltam <b>${money(falta)}</b> para o dia começar a dar lucro.`:'<b class="pos">Já passou do equilíbrio, o resto é lucro.</b>'}</span><small>Soma o combustível e os gastos da moto do seu dia médio${e.fx>0?` mais ${money(e.fx)} de gastos fixos por dia`:''}${e.n<3?' (por enquanto só os fixos e o que você gastou hoje, faltam dias para a média)':''}.</small></div>`;
+}
+const _renderMetas=renderMetas;
+renderMetas=function(){_renderMetas();const el=$('metascard');el.insertAdjacentHTML('beforeend',htmlEquilibrio())};
+const BK_K='kmoto-ultbackup',PRIM_K='kmoto-prim';
+const lerLS=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const gravaLS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+if(!lerLS(PRIM_K))gravaLS(PRIM_K,String(Date.now()));
+const _backupTxt=backupTxt;
+backupTxt=function(){gravaLS(BK_K,String(Date.now()));return _backupTxt()};
+function avisoBackup(){
+  if(!items.length)return null;
+  const ult=+lerLS(BK_K)||0,prim=+lerLS(PRIM_K)||Date.now(),ref=ult||prim,d=Math.floor((Date.now()-ref)/864e5);
+  if(d<7)return null;
+  return {key:'b'+iso(new Date()),msg:ult?`Faz ${d} dias que você não faz backup. Copie e guarde para não perder seus lançamentos.`:'Você ainda não fez backup dos seus lançamentos. Copie e guarde em um lugar seguro.'};
+}
+const _renderAvisosV3=renderAvisosV3;
+renderAvisosV3=function(){
+  _renderAvisosV3();
+  const b=avisoBackup();
+  if(b&&!avV3.has(b.key))$('avisosv3').insertAdjacentHTML('beforeend',`<div class="avisov a3" role="status"><span>${esc(b.msg)}</span><span class="aa"><button type="button" data-tab="ajustes">Fazer backup</button><button type="button" data-av3="${esc(b.key)}" aria-label="Dispensar aviso">OK</button></span></div>`);
+};
+
+/* ---------- segurar para selecionar (Histórico) ---------- */
+let lpT=0,lpFired=0,lpX=0,lpY=0;
+const lpCancel=()=>{clearTimeout(lpT);lpT=0};
+document.addEventListener('pointerdown',e=>{
+  const row=e.target.closest('.row[data-id]');
+  if(!row||sel)return;
+  lpX=e.clientX;lpY=e.clientY;lpCancel();
+  const id=row.dataset.id;
+  lpT=setTimeout(()=>{
+    lpT=0;lpFired=Date.now();haptic(25);
+    sel=true;selIds.clear();selIds.add(id);selArm=false;render();
+  },450);
+});
+document.addEventListener('pointermove',e=>{if(lpT&&(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10))lpCancel()});
+for(const ev of ['pointerup','pointercancel','scroll'])document.addEventListener(ev,lpCancel,true);
+document.addEventListener('click',e=>{if(lpFired&&Date.now()-lpFired<700&&e.target.closest('.row[data-id]')){e.stopPropagation();e.preventDefault();lpFired=0}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.row[data-id]'))e.preventDefault()});
+
 /* ---------- tutorial ---------- */
 const TOUR=[
   {tab:'resumo',sel:'.hero',title:'Bem-vindo ao KMoto',x:'Este é o seu lucro de verdade, o valor que sobra no seu bolso: o que você ganhou menos combustível, gastos da moto e gastos fixos. Não é o bruto do aplicativo.'},
@@ -1708,6 +2285,9 @@ const TOUR=[
   {tab:'resumo',sel:'.fabw',title:'Pausar e terminar',x:'Parou para almoçar? Toque no pause e o tempo não conta. Ao terminar, toque em stop e confirme. Depois informe o km final, quanto ganhou e onde trabalhou. Você ainda pode corrigir as horas ali mesmo.'},
   {tab:'resumo',sel:'#hcard',title:'Valor por hora',x:'Com as horas registradas, o app mostra quanto você ganha e quanto sobra por hora. Também aparece por viagem no histórico e por app ou loja.'},
   {tab:'resumo',sel:'#dow-sec',title:'Melhores dias',x:'Compara os dias da semana para você ver em qual compensa mais trabalhar. Precisa de pelo menos 3 dias de uso.'},
+  {tab:'resumo',sel:'#metascard',title:'Metas e previsão',x:'Acompanhe a meta da semana e do mês, veja quanto precisa ganhar por dia, a previsão de como o mês fecha e o ponto de equilíbrio: quanto o dia precisa render para começar a dar lucro.'},
+  {tab:'resumo',sel:'#acoes',title:'Relatórios e atalhos',x:'Em Relatórios estão o resumo do mês e do ano, os melhores horários e a gasolina por semana. O Modo dia corrido deixa a tela grande para olhar rápido. Também dá para compartilhar o dia em imagem, anotar o dia (chuva, trânsito) e marcar folga.'},
+  {tab:'resumo',sel:'#conqcard',title:'Conquistas',x:'Veja a sequência de dias batendo a meta e ganhe selos. Dia sem trabalhar? Marque como folga para não perder a sequência.'},
   {tab:'resumo',sel:'#b-lancar',title:'Lançamentos avulsos',x:'Use o Lançar para o que não é uma viagem. Ganho: um valor recebido. Combustível: digite quanto pagou e os litros aparecem sozinhos. Moto: manutenção, peças, seguro, IPVA.'},
   {tab:'gastos',sel:'#g-limite',title:'Limite do mês',x:'Defina quanto você quer gastar no mês com a moto. A barra mostra quanto já foi e avisa quando você passar do limite.'},
   {tab:'gastos',sel:'#g-fixos',title:'Gastos fixos',x:'Cadastre parcela da moto, seguro, plano do celular, IPVA. Cada um é dividido por dia e entra no cálculo do lucro. Você pode desligar isso em Ajustes.'},
@@ -1715,9 +2295,10 @@ const TOUR=[
   {tab:'gastos',sel:'#g-rat',title:'Despesas diluídas',x:'Ao lançar uma despesa da moto, você pode ligar "Ratear pelos km". O valor é diluído nos km que você roda, em vez de pesar num dia só. Vem desligado, é você quem escolhe.'},
   {tab:'gastos',sel:'#g-oleo',title:'Troca de óleo',x:'Lance a troca na categoria Óleo e o app conta os km rodados desde então. Quando chegar no limite que você definiu em Ajustes, ele avisa.'},
   {tab:'gastos',sel:'#g-pecas',title:'Peças e próximas trocas',x:'Ao trocar pneu, pastilha ou relação, informe o km total do painel e, se quiser, com quantos km trocar de novo. Aqui você vê quanto cada peça durou, quanto falta e quanto deixar separado. Atualize o km do painel quando lembrar.'},
-  {tab:'hist',sel:'#filtros',title:'Histórico',x:'Todos os lançamentos, dia por dia. Filtre por tipo e toque em um item para editar. Tocando em uma viagem, você corrige as horas. Em Selecionar, você marca vários e apaga de uma vez. Se apagar sem querer, o botão Desfazer aparece por alguns segundos.'},
+  {tab:'hist',sel:'#filtros',title:'Histórico',x:'Todos os lançamentos, dia por dia. Filtre por tipo e toque em um item para editar. Tocando em uma viagem, você corrige as horas. Em Selecionar, você marca vários e apaga de uma vez. Segure um item para selecionar vários e apagar de uma vez. Se apagar sem querer, o botão Desfazer aparece por alguns segundos.'},
   {tab:'ajustes',sel:'#a-card1',title:'Combustível',x:'Informe o preço da gasolina e quantos km a moto faz por litro. É com isso que o app calcula o combustível pelos km e os litros de cada abastecimento.'},
   {tab:'ajustes',sel:'#a-card2',title:'Meta e limites',x:'Aqui ficam a meta diária, o limite de gastos do mês, a cada quantos km trocar o óleo e se os gastos fixos entram no lucro.'},
+  {tab:'ajustes',sel:'#a-folgas',title:'Folgas e vencimentos',x:'Cadastre seus dias de folga e as datas de IPVA, seguro e CNH. O app avisa 15 dias antes de vencer. Em Aparência você escolhe o tema claro, escuro ou automático.'},
   {tab:'ajustes',sel:'#a-backup',title:'Backup',x:'Copie ou baixe o backup de tempos em tempos e guarde no WhatsApp ou no Drive. Se trocar de celular ou perder os dados, cole aqui para restaurar.'},
   {tab:'resumo',sel:null,title:'Tudo pronto',x:'Comece tocando no play quando for trabalhar. Você pode rever este tutorial em Ajustes. O app está em beta, então se algo parecer estranho, avise o desenvolvedor.'}
 ];
@@ -1783,7 +2364,8 @@ function placeTour(){
   hole.style.borderRadius=s.round?'50%':'18px';
 }
 function saveCfgObj(extra){
-  put('config',{kind:'config',preco:cfg.preco,consumo:cfg.consumo,meta:cfg.meta,metaBase:cfg.metaBase,limite:cfg.limite,oleoKm:cfg.oleoKm,fixosNoLucro:cfg.fixosNoLucro,combModo:cfg.combModo,tourVisto:cfg.tourVisto,kmPainel:cfg.kmPainel||0,kmPainelData:cfg.kmPainelData||'',...extra});
+  const {id:_i,...base}=cfg;
+  put('config',{...base,kind:'config',...extra});
 }
 function endTour(){
   tourOn=false;lockPage(false);$('tour').hidden=true;
