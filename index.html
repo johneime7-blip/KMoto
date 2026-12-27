@@ -511,7 +511,9 @@ form[data-t="ganho"] .x-ganho,form[data-t="comb"] .x-comb,form[data-t="moto"] .x
     <div class="sh-top"><h2 id="v-t">Iniciar viagem</h2><button class="x" type="button" id="v-fechar" aria-label="Fechar">×</button></div>
     <form id="vform" autocomplete="off">
       <p class="dica" id="v-info" style="margin-bottom:12px"></p>
+      <div class="fld" id="v-data-w" hidden><label class="lbl" for="v-data">Data</label><input class="in" id="v-data" type="date"></div>
       <div class="fld" id="v-km-w"><label class="lbl" for="v-km" id="v-kl">Km do painel</label><input class="in" id="v-km" inputmode="decimal" placeholder="0"></div>
+      <div class="fld" id="v-kmfim-w" hidden><label class="lbl" for="v-kmfim">Km do painel ao chegar</label><input class="in" id="v-kmfim" inputmode="decimal" placeholder="0"></div>
       <div class="fld" id="v-ganho-w"><label class="lbl" for="v-ganho">Quanto você ganhou no dia (R$)</label><input class="in" id="v-ganho" inputmode="decimal" placeholder="0,00"></div>
       <div class="fld" id="v-lugar-w"><label class="lbl" for="v-lugar">Trabalhou em (app ou loja, opcional)</label><input class="in" id="v-lugar" list="lugares-lista" placeholder="Ex.: iFood, Pizzaria XX"></div>
       <div class="fld" id="v-horas-w"><label class="lbl" for="v-horas">Horas trabalhadas</label><input class="in" id="v-horas" inputmode="text" placeholder="Ex.: 3:20"><p class="dica" id="v-horas-h" style="margin:6px 0 0"></p></div>
@@ -1682,6 +1684,11 @@ function prevHtml(km,ganho,ms){
   return h;
 }
 function updPrev(){
+  if(vmode==='ver'&&vitem){
+    const a=parseKm($('v-km').value),b=parseKm($('v-kmfim').value),hh=parseHoras($('v-horas').value);
+    $('v-prev').innerHTML=(a>=0&&b>a)?prevHtml(Math.round((b-a)*100)/100,parseMoney($('v-ganho').value),Number.isNaN(hh)?0:hh):'<p class="dica">Informe os dois km do painel para ver as contas.</p>';
+    return;
+  }
   if(vmode!=='fim'||!ativa)return;
   const fimKm=parseKm($('v-km').value);
   const hh=parseHoras($('v-horas').value);$('v-prev').innerHTML=fimKm>ativa.kmIni?prevHtml(Math.round((fimKm-ativa.kmIni)*100)/100,parseMoney($('v-ganho').value),Number.isNaN(hh)?0:hh):'<p class="dica">Informe o km do painel ao chegar para ver as contas.</p>';
@@ -1690,6 +1697,7 @@ function openViagem(mode,it){
   vmode=mode;vitem=it||null;vdelArm=false;warnKey='';
   $('v-err').textContent='';$('v-del').hidden=true;$('v-ok').hidden=false;$('v-prev').innerHTML='';
   const show=(id,on)=>{$(id).hidden=!on};
+  show('v-data-w',false);show('v-kmfim-w',false);
   if(mode==='ini'){
     $('v-t').textContent='Iniciar viagem';$('v-info').textContent='Anote o km que aparece no painel da moto agora.';
     $('v-kl').textContent='Km do painel ao sair';
@@ -1703,19 +1711,27 @@ function openViagem(mode,it){
     $('v-info').textContent=`Você saiu com ${KM.format(ativa.kmIni)} km em ${dmy(ativa.inicioTs)} às ${hhmm(ativa.inicioTs)}.`;
     $('v-kl').textContent='Km do painel ao chegar';
     $('v-km').value='';$('v-lugar').value=ativa.lugar||'';$('v-ganho').value='';
-    show('v-km-w',true);show('v-lugar-w',true);show('v-ganho-w',true);show('v-horas-w',true);show('v-corridas-w',true);$('v-corridas').value='';
+    show('v-km-w',true);show('v-lugar-w',true);show('v-ganho-w',true);show('v-horas-w',true);show('v-corridas-w',true);$('v-corridas').value='';$('v-ganho-w').querySelector('label').textContent='Quanto você ganhou no dia (R$)';
     $('v-horas').value=fmtHoras(trabAtivo(ativa));
     $('v-horas-h').textContent='Já com as pausas descontadas. Se esqueceu de finalizar na hora, corrija aqui (ex.: 3:20).';
     $('v-ok').textContent='Salvar viagem';
     $('v-del').hidden=false;$('v-del').textContent='Cancelar viagem';
     updPrev();
   }else{
-    $('v-t').textContent='Viagem';
-    $('v-info').textContent=`${parseDate(it.data).toLocaleDateString('pt-BR')}${it.lugar?' · '+it.lugar:''} · painel ${KM.format(it.kmIni)} → ${KM.format(it.kmFim)}`;
-    show('v-km-w',false);show('v-lugar-w',false);show('v-ganho-w',false);show('v-horas-w',true);show('v-corridas-w',true);$('v-corridas').value=it.corridas>0?it.corridas:'';
+    $('v-t').textContent='Editar viagem';
+    $('v-info').textContent='Corrija o que precisar e toque em Salvar alterações.';
+    $('v-kl').textContent='Km do painel ao sair';
+    $('v-data').value=it.data||'';
+    $('v-km').value=it.kmIni!=null?fmtIn(it.kmIni):'';
+    $('v-kmfim').value=it.kmFim!=null?fmtIn(it.kmFim):'';
+    $('v-ganho').value=it.valor>0?String(it.valor).replace('.',','):'';
+    $('v-lugar').value=it.lugar||'';
+    show('v-data-w',true);show('v-km-w',true);show('v-kmfim-w',true);show('v-ganho-w',true);show('v-lugar-w',true);show('v-horas-w',true);show('v-corridas-w',true);
+    $('v-ganho-w').querySelector('label').textContent='Quanto você ganhou (R$)';
+    $('v-corridas').value=it.corridas>0?it.corridas:'';
     $('v-horas').value=fmtHoras(horasMs(it));
-    $('v-horas-h').textContent='Pode corrigir as horas (ex.: 3:20) e o número de corridas, e tocar em Salvar alterações.';
-    $('v-prev').innerHTML=prevHtml(it.km||0,it.valor||0,horasMs(it));
+    $('v-horas-h').textContent='Já sem as pausas. Use um formato como 3:20.';
+    updPrev();
     $('v-ok').hidden=false;$('v-ok').textContent='Salvar alterações';
     $('v-ok').hidden=true;$('v-ok').hidden=false;$('v-del').hidden=false;$('v-del').textContent='Excluir viagem';
   }
@@ -1745,11 +1761,19 @@ async function salvarViagem(e){
     await put('v-'+newId(),obj);
     await remove('viagem-ativa',false);
   }else if(vmode==='ver'&&vitem){
+    const rawI=$('v-km').value.trim(),rawF=$('v-kmfim').value.trim(),ki=parseKm(rawI),kf=parseKm(rawF);
+    const err=t=>void($('v-err').textContent=t);
+    if(!$('v-data').value)return err('Informe a data.');
+    if(!rawI||!rawF||!(kf>ki))return err('O km ao chegar precisa ser maior que o km ao sair.');
+    const o0=sobrepoe(ki,kf,vitem.id);
+    if(o0&&warnKey!==ki+'-'+kf){warnKey=ki+'-'+kf;return err(msgSobre(o0))}
     const hh=parseHoras($('v-horas').value);
-    if(Number.isNaN(hh)||hh>24*H1)return void($('v-err').textContent='Horas: use um formato como 3:20 ou 3,5 (até 24 h).');
+    if(Number.isNaN(hh)||hh>24*H1)return err('Horas: use um formato como 3:20 ou 3,5 (até 24 h).');
     const {id,...o}=vitem;closeViagem();
     const cor2=Math.max(0,parseInt($('v-corridas').value,10)||0);
-    const o2={...o,trabMs:hh};if(cor2>0)o2.corridas=cor2;else delete o2.corridas;
+    const c=calcViagem(Math.round((kf-ki)*100)/100);
+    const o2={...o,trabMs:hh,valor:parseMoney($('v-ganho').value),data:$('v-data').value,km:c.km,kmIni:ki,kmFim:kf,litros:c.litros,custo:c.custo,lugar:$('v-lugar').value.trim()};
+    if(cor2>0)o2.corridas=cor2;else delete o2.corridas;
     await put(id,o2);
   }
 }
@@ -1757,8 +1781,9 @@ $('vform').addEventListener('submit',salvarViagem);
 $('v-fechar').onclick=closeViagem;
 $('bg2').addEventListener('click',e=>{if(e.target===$('bg2'))closeViagem()});
 $('v-km').addEventListener('input',updPrev);
+$('v-kmfim').addEventListener('input',updPrev);
 $('v-ganho').addEventListener('input',updPrev);
-$('v-horas').addEventListener('input',()=>{if(vmode==='fim')updPrev();else if(vmode==='ver')$('v-horas-h').textContent=''});
+$('v-horas').addEventListener('input',()=>{if(vmode==='fim'||vmode==='ver')updPrev()});
 $('v-del').onclick=()=>{
   if(!vdelArm){vdelArm=true;$('v-del').textContent='Toque de novo para confirmar';return}
   closeViagem();
